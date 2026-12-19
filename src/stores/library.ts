@@ -178,21 +178,29 @@ export const useLibraryStore = defineStore("library", () => {
     return res;
   };
 
-  /** 移除扫描目录 */
-  const removeScanDir = async (dir: string): Promise<void> => {
-    await window.api.library.removeScanDir(dir);
-    scanDirs.value = scanDirs.value.filter((d) => d !== dir);
-    // 移除目录取消正在进行的扫描
-    if (scanning.value) {
-      scanning.value = false;
-      scanProgress.value = null;
-    }
+  /** 目录变动后同步主进程曲库和本地缓存 */
+  const refreshDirectoryTracks = async (): Promise<void> => {
     const res = await window.api.library.getTracks();
+    tracksInSync = Boolean(res.success && res.data);
     if (res.success && res.data) {
       tracks.value = res.data;
       cacheTracks(res.data);
       loadArtistAvatars();
     }
+  };
+
+  /**
+   * 移除扫描根并同步曲库
+   * @param dir - 扫描目录
+   */
+  const removeScanDir = async (dir: string): Promise<boolean> => {
+    const result = await window.api.library.removeScanDir(dir);
+    if (!result.success) return false;
+    scanDirs.value = scanDirs.value.filter((d) => d !== dir);
+    scanning.value = false;
+    scanProgress.value = null;
+    await refreshDirectoryTracks();
+    return true;
   };
 
   let unsubscribe: (() => void) | null = null;
@@ -367,6 +375,7 @@ export const useLibraryStore = defineStore("library", () => {
     cancelScan,
     addScanDir,
     removeScanDir,
+    refreshDirectoryTracks,
     loadAndScan,
     deleteTracks,
     applyTrackUpdates,

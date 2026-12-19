@@ -32,6 +32,7 @@ export const initDatabase = (): void => {
   }
 
   db.exec(`
+    CREATE TABLE IF NOT EXISTS blocked_dirs (path TEXT PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS tracks (
       id TEXT PRIMARY KEY,
       path TEXT NOT NULL UNIQUE,

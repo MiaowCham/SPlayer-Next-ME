@@ -96,13 +96,14 @@ pub struct JsScanEvent {
 /// 在后台线程中执行，不阻塞 Node.js 事件循环。
 /// 每处理约 20 个文件回调一次 progress 事件，完成后回调 done 事件。
 #[napi(
-    ts_args_type = "dirs: Array<string>, callback: (event: JsScanEvent) => void, coverCacheDir?: string | undefined | null, incrementalData?: Array<FileRecord> | undefined | null"
+    ts_args_type = "dirs: Array<string>, callback: (event: JsScanEvent) => void, coverCacheDir?: string | undefined | null, incrementalData?: Array<FileRecord> | undefined | null, blockedDirs?: Array<string> | undefined | null"
 )]
 pub fn scan_dirs(
     dirs: Vec<String>,
     callback: Function<JsScanEvent, ()>,
     cover_cache_dir: Option<String>,
     incremental_data: Option<Vec<FileRecord>>,
+    blocked_dirs: Option<Vec<String>>,
 ) -> Result<()> {
     let tsfn = callback.build_threadsafe_function().build()?;
 
@@ -160,6 +161,7 @@ pub fn scan_dirs(
             &dirs,
             cover_cache_dir.as_deref(),
             records.as_deref(),
+            blocked_dirs.as_deref().unwrap_or_default(),
             &cancel,
             &emit,
         );

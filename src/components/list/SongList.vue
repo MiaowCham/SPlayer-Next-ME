@@ -19,6 +19,7 @@ import { isLosslessQuality, getQualityLabel } from "@/utils/quality";
 import { navigateToAlbum, navigateToArtist } from "@/utils/navigate";
 import type { SVirtualListExposed } from "@/components/ui/SVirtualList.vue";
 import * as player from "@/core/player";
+import IconLucideWandSparkles from "~icons/lucide/wand-sparkles";
 
 const props = withDefaults(
   defineProps<{
@@ -362,6 +363,16 @@ const {
 /** 标签编辑弹窗 */
 const tagEditorOpen = ref(false);
 const tagEditorTrack = shallowRef<Track | null>(null);
+const batchMatchOpen = ref(false);
+const batchMatchTracks = shallowRef<Track[]>([]);
+const hasEditableSelection = computed(() =>
+  batch.selectedItems.value.some((track) => track.path && !track.cuePath),
+);
+/** 打开选中曲目的批量元数据匹配弹窗 */
+const openBatchMatch = (): void => {
+  batchMatchTracks.value = batch.selectedItems.value;
+  batchMatchOpen.value = true;
+};
 
 /** 下载 */
 const { enqueue: enqueueDownload } = useDownload();
@@ -529,7 +540,8 @@ defineExpose({
             <!-- 批量模式 -->
             <div
               v-if="batch.active.value"
-              class="flex items-center gap-2 pl-3 pr-3 mx-3 h-10 text-sm"
+              class="batch-toolbar flex items-center gap-2 pl-3 pr-3 mx-3 h-10 text-sm overflow-x-auto"
+              style="container-type: inline-size"
             >
               <div v-if="showIndex" class="w-8 shrink-0 flex items-center justify-center">
                 <SCheckbox
@@ -547,50 +559,74 @@ defineExpose({
               <SButton
                 variant="ghost"
                 size="small"
+                :title="t('songList.batch.invert')"
+                :aria-label="t('songList.batch.invert')"
                 :disabled="batch.selectedCount.value === 0"
                 @click="batch.invertSelection"
               >
                 <template #icon><IconLucideArrowLeftRight class="size-3.5" /></template>
-                <span>{{ t("songList.batch.invert") }}</span>
+                <span class="batch-label">{{ t("songList.batch.invert") }}</span>
               </SButton>
               <SButton
                 variant="ghost"
                 size="small"
+                :title="t('songList.batch.addToQueue')"
+                :aria-label="t('songList.batch.addToQueue')"
                 :disabled="batch.selectedCount.value === 0"
                 @click="batch.addToQueue"
               >
                 <template #icon><IconLucideListEnd class="size-3.5" /></template>
-                <span>{{ t("songList.batch.addToQueue") }}</span>
+                <span class="batch-label">{{ t("songList.batch.addToQueue") }}</span>
               </SButton>
               <SButton
                 v-if="source !== 'local' && source !== 'plugin' && settings.system.download.enabled"
                 variant="ghost"
                 size="small"
+                :title="t('songList.batch.download')"
+                :aria-label="t('songList.batch.download')"
                 :disabled="batch.selectedCount.value === 0"
                 @click="batch.batchDownload"
               >
                 <template #icon><IconLucideDownload class="size-3.5" /></template>
-                <span>{{ t("songList.batch.download") }}</span>
+                <span class="batch-label">{{ t("songList.batch.download") }}</span>
               </SButton>
               <SButton
                 v-if="source === 'local' || source === 'netease'"
                 variant="ghost"
                 size="small"
+                :title="t('collection.addTo', { type: t('collection.playlist') })"
+                :aria-label="t('collection.addTo', { type: t('collection.playlist') })"
                 :disabled="batch.selectedCount.value === 0"
                 @click="openPicker(batch.selectedItems.value)"
               >
                 <template #icon><IconLucideListPlus class="size-3.5" /></template>
-                <span>{{ t("collection.addTo", { type: t("collection.playlist") }) }}</span>
+                <span class="batch-label">
+                  {{ t("collection.addTo", { type: t("collection.playlist") }) }}
+                </span>
+              </SButton>
+              <SButton
+                v-if="source === 'local'"
+                variant="ghost"
+                size="small"
+                :title="t('folder.batchMatchMetadata')"
+                :aria-label="t('folder.batchMatchMetadata')"
+                :disabled="batch.selectedCount.value === 0 || !hasEditableSelection"
+                @click="openBatchMatch"
+              >
+                <template #icon><IconLucideWandSparkles class="size-3.5" /></template>
+                <span class="batch-label">{{ t("folder.batchMatchMetadata") }}</span>
               </SButton>
               <SButton
                 v-if="batch.canRemove.value"
                 variant="ghost"
                 size="small"
+                :title="t('collection.removeFrom', { type: batch.collectionTypeLabel.value })"
+                :aria-label="t('collection.removeFrom', { type: batch.collectionTypeLabel.value })"
                 :disabled="batch.selectedCount.value === 0"
                 @click="batch.batchRemove"
               >
                 <template #icon><IconLucideListMinus class="size-3.5" /></template>
-                <span>
+                <span class="batch-label">
                   {{ t("collection.removeFrom", { type: batch.collectionTypeLabel.value }) }}
                 </span>
               </SButton>
@@ -599,27 +635,37 @@ defineExpose({
                 type="error"
                 variant="ghost"
                 size="small"
+                :title="t('cloud.removeAction')"
+                :aria-label="t('cloud.removeAction')"
                 :disabled="batch.selectedCount.value === 0"
                 @click="batch.batchRemoveFromCloud"
               >
                 <template #icon><IconLucideCloudOff class="size-3.5" /></template>
-                <span>{{ t("cloud.removeAction") }}</span>
+                <span class="batch-label">{{ t("cloud.removeAction") }}</span>
               </SButton>
               <SButton
                 v-if="source === 'local'"
                 type="error"
                 variant="ghost"
                 size="small"
+                :title="t('songList.context.deleteFile')"
+                :aria-label="t('songList.context.deleteFile')"
                 :disabled="batch.selectedCount.value === 0"
                 @click="batch.batchDelete"
               >
                 <template #icon><IconLucideTrash2 class="size-3.5" /></template>
-                <span>{{ t("songList.context.deleteFile") }}</span>
+                <span class="batch-label">{{ t("songList.context.deleteFile") }}</span>
               </SButton>
               <SDivider vertical />
-              <SButton variant="ghost" size="small" @click="batch.exit">
+              <SButton
+                variant="ghost"
+                size="small"
+                :title="t('songList.batch.exit')"
+                :aria-label="t('songList.batch.exit')"
+                @click="batch.exit"
+              >
                 <template #icon><IconLucideX class="size-3.5" /></template>
-                <span>{{ t("songList.batch.exit") }}</span>
+                <span class="batch-label">{{ t("songList.batch.exit") }}</span>
               </SButton>
             </div>
             <!-- 普通模式 -->
@@ -1028,5 +1074,15 @@ defineExpose({
     <PlaylistPickerDialog v-model:open="pickerOpen" :mode="pickerMode" :tracks="pickerTracks" />
     <!-- 编辑元数据 -->
     <TagEditorDialog v-model:open="tagEditorOpen" :track="tagEditorTrack" />
+    <!-- 批量匹配元数据 -->
+    <BatchTagMatchDialog v-model:open="batchMatchOpen" :tracks="batchMatchTracks" />
   </div>
 </template>
+
+<style scoped>
+@container (max-width: 680px) {
+  .batch-toolbar .batch-label {
+    display: none;
+  }
+}
+</style>

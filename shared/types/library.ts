@@ -78,6 +78,14 @@ export interface LibraryApi {
   removeScanDir: (dir: string) => Promise<IpcResponse>;
   /** 获取已配置的扫描目录 */
   getScanDirs: () => Promise<IpcResponse<string[]>>;
+  /** 获取屏蔽目录 */
+  getBlockedDirs: () => Promise<IpcResponse<string[]>>;
+  /** 屏蔽扫描目录或其子目录 */
+  blockDir: (dir: string) => Promise<IpcResponse<string[]>>;
+  /** 恢复目录参与扫描 */
+  unblockDir: (dir: string) => Promise<IpcResponse<string[]>>;
+  /** 在系统文件管理器打开曲库目录 */
+  openDir: (dir: string) => Promise<IpcResponse>;
   /** 删除曲目文件并从数据库移除 */
   deleteTracks: (paths: string[]) => Promise<IpcResponse<{ deleted: number; failed: number }>>;
   /** 读取本地文件的可编辑标签 */

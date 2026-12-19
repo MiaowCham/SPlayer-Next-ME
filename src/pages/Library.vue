@@ -6,7 +6,6 @@ import type { DropdownMenuItem } from "@/components/ui/SDropdownMenu.vue";
 import { useLibraryStore } from "@/stores/library";
 import SongList from "@/components/list/SongList.vue";
 import { formatFileSize } from "@/utils/format";
-import IconFolderOpen from "~icons/lucide/folder-open";
 import IconRefreshCw from "~icons/lucide/refresh-cw";
 import IconLucideListChecks from "~icons/lucide/list-checks";
 import * as player from "@/core/player";
@@ -33,11 +32,6 @@ const totalSize = computed(() => {
   return bytes > 0 ? formatFileSize(bytes) : "";
 });
 
-/** 新增目录后立即扫描 */
-const handleFolderAdded = (): void => {
-  libraryStore.startScan(false);
-};
-
 const handleQuickAddFolder = async (): Promise<void> => {
   const res = await libraryStore.addScanDir();
   if (res.success) libraryStore.startScan(false);
@@ -55,12 +49,8 @@ const scanPercent = computed(() => {
   return Math.round((scanProgress.value.scanned / scanProgress.value.total) * 100);
 });
 
-// 目录管理弹窗
-const folderDialogOpen = ref(false);
-
 const moreMenuItems = computed<DropdownMenuItem[]>(() => [
   { key: "batchManage", label: t("songList.batch.manage"), icon: IconLucideListChecks },
-  { key: "folders", label: t("library.folders"), icon: IconFolderOpen, separator: true },
   {
     key: "scan",
     label: scanning.value ? t("library.scanning") : t("library.scanAll"),
@@ -75,10 +65,6 @@ const handleMoreMenu = (key: string): void => {
     // 批量管理
     case "batchManage":
       songListRef.value?.enterBatch();
-      break;
-    // 目录管理
-    case "folders":
-      folderDialogOpen.value = true;
       break;
     // 全量扫描
     case "scan":
@@ -204,14 +190,5 @@ onActivated(libraryStore.loadAndScan);
         </SButton>
       </div>
     </div>
-    <!-- 文件夹管理 -->
-    <SDialog
-      v-model:open="folderDialogOpen"
-      :title="t('library.folders')"
-      :description="t('library.foldersDescription')"
-      width="480px"
-    >
-      <FolderManager @added="handleFolderAdded" />
-    </SDialog>
   </div>
 </template>

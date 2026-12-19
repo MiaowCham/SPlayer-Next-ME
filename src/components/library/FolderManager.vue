@@ -8,7 +8,7 @@ import IconLucideTrash2 from "~icons/lucide/trash-2";
 
 const { t } = useI18n();
 const libraryStore = useLibraryStore();
-const { scanDirs } = storeToRefs(libraryStore);
+const { scanDirs, scanning } = storeToRefs(libraryStore);
 
 const emit = defineEmits<{
   (e: "added"): void;
@@ -46,10 +46,14 @@ const confirmRemove = (dir: string): void => {
   removeConfirmOpen.value = true;
 };
 
+/** 确认后只移除曲库中的扫描根 */
 const handleRemove = async (): Promise<void> => {
   const dir = removingDir.value;
   if (!dir) return;
-  await libraryStore.removeScanDir(dir);
+  if (!(await libraryStore.removeScanDir(dir))) {
+    toast.error(t("folder.failed"));
+    return;
+  }
   removeConfirmOpen.value = false;
   emit("removed", dir);
 };
@@ -72,7 +76,7 @@ onMounted(() => {
         <div class="text-sm truncate text-on-surface">{{ folderName(dir) }}</div>
         <div class="text-xs truncate text-on-surface-variant/60">{{ dir }}</div>
       </div>
-      <SButton variant="ghost" size="small" @click="confirmRemove(dir)">
+      <SButton variant="ghost" size="small" :disabled="scanning" @click="confirmRemove(dir)">
         <template #icon><IconLucideTrash2 /></template>
       </SButton>
     </div>
@@ -81,7 +85,14 @@ onMounted(() => {
       {{ t("library.emptyHint") }}
     </div>
 
-    <SButton class="mt-1" variant="secondary" :loading="adding" block @click="handleAdd">
+    <SButton
+      class="mt-1"
+      variant="secondary"
+      :disabled="scanning"
+      :loading="adding"
+      block
+      @click="handleAdd"
+    >
       <template #icon><IconLucideFolderPlus /></template>
       {{ t("library.addFolder") }}
     </SButton>
@@ -95,7 +106,7 @@ onMounted(() => {
         <SButton variant="secondary" @click="close">
           {{ t("common.cancel") }}
         </SButton>
-        <SButton type="error" @click="handleRemove">
+        <SButton type="error" :disabled="scanning" @click="handleRemove">
           {{ t("common.confirm") }}
         </SButton>
       </template>

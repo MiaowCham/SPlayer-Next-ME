@@ -1,4 +1,6 @@
-import { ipcMain, dialog } from "electron";
+import { ipcMain, dialog, shell } from "electron";
+import path from "node:path";
+import { blockDir, containsPath, getBlockedDirs, unblockDir } from "@main/database/blockedDirs";
 import fs from "node:fs/promises";
 import { store } from "@main/store";
 import {
@@ -204,6 +206,9 @@ export const registerLibraryIpc = (): void => {
       // 正在扫描时必须先取消
       if (isScanning()) cancelScan();
       deleteTracksByDir(dir);
+      for (const blocked of getBlockedDirs()) {
+        if (containsPath(dir, blocked)) unblockDir(blocked);
+      }
       libraryLog.info(`移除扫描目录: ${dir}`);
       return { success: true };
     } catch (_error) {
@@ -215,6 +220,44 @@ export const registerLibraryIpc = (): void => {
   ipcMain.handle("library:getScanDirs", () => {
     return { success: true, data: store.get("library.scanDirs") };
   });
+
+  ipcMain.handle("library:getBlockedDirs", () => ({ success: true, data: getBlockedDirs() }));
+
+  for (const action of ["openDir", "blockDir", "unblockDir"]) {
+    ipcMain.handle(`library:${action}`, async (_event, dir: string) => {
+      try {
+        const roots = store.get("library.scanDirs") as string[];
+        const root =
+          typeof dir === "string" &&
+          path.isAbsolute(dir) &&
+          roots.find((candidate) => containsPath(candidate, dir));
+        if (!root) return { success: false, error: ErrorCode.SCAN_DIR_NOT_FOUND };
+        const target = path.resolve(dir);
+        if (action === "openDir") {
+          const [base, real] = await Promise.all([fs.realpath(root), fs.realpath(target)]);
+          if (!containsPath(base, real) || !(await fs.stat(real)).isDirectory()) {
+            return { success: false, error: ErrorCode.SCAN_DIR_NOT_FOUND };
+          }
+          return (await shell.openPath(real))
+            ? { success: false, error: ErrorCode.UNKNOWN }
+            : { success: true };
+        }
+        if (isScanning()) return { success: false, error: ErrorCode.UNKNOWN };
+        if (action === "blockDir") {
+          if (getBlockedDirs().some((blocked) => containsPath(blocked, target))) {
+            return { success: false, error: ErrorCode.SCAN_DIR_EXISTS };
+          }
+          blockDir(target);
+        } else {
+          unblockDir(target);
+        }
+        return { success: true, data: getBlockedDirs() };
+      } catch (error) {
+        libraryLog.error("操作曲库目录失败", error);
+        return { success: false, error: ErrorCode.UNKNOWN };
+      }
+    });
+  }
 
   // 获取歌手头像（MusicBrainz + TheAudioDB）
   ipcMain.handle("library:fetchArtistAvatar", async (_event, artistName: string) => {
@@ -272,8 +315,11 @@ export const registerLibraryIpc = (): void => {
       }
       const results = await getEngine().writeTrackTags(requests, getCoverCacheDir());
       // 写回数据库：有封面更新的曲目需要刷新封面缓存 URL（?v=mtime）以触发前端更新
+      const blocked = getBlockedDirs();
       const upserts = results
-        .filter((r) => r.success && r.track)
+        .filter(
+          (r) => r.success && r.track && !blocked.some((dir) => containsPath(dir, r.track!.path)),
+        )
         .map((r) => {
           const upsert = scannedToUpsert(r.track!);
           if (upsert.cover && replacedCovers.has(upsert.path)) {

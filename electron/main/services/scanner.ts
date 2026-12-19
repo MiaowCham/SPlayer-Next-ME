@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { JsScanEvent, JsScannedTrack } from "@splayer/audio-engine";
 import { getEngine } from "./engine";
+import { containsPath, getBlockedDirs } from "@main/database/blockedDirs";
 import {
   getAllTracks,
   upsertTracks,
@@ -132,7 +133,20 @@ const syncCueTracks = async (
     }
   }
 
-  if (upserts.length > 0) upsertTracks(upserts);
+  if (upserts.length > 0) {
+    // 解析期间可能取消扫描并新增屏蔽规则
+    const blocked = getBlockedDirs();
+    upsertTracks(
+      upserts.filter(
+        (track) =>
+          !blocked.some(
+            (dir) =>
+              (track.cuePath && containsPath(dir, track.cuePath)) ||
+              (track.cueAudioPath && containsPath(dir, track.cueAudioPath)),
+          ),
+      ),
+    );
+  }
   const stalePaths = getCueTrackPathsByDirs(dirs).filter((trackPath) => {
     if (nextPaths.has(trackPath)) return false;
     // 不可达目录下的分轨不删除：从虚拟路径提取真实 cuePath 做目录判断
@@ -155,7 +169,11 @@ const finishScan = async (
     deleteTracksByPaths(removedPaths);
     libraryLog.info(`清理 ${removedPaths.length} 个已删除文件`);
   }
-  const cue = await syncCueTracks(event.cueFiles ?? [], dirs, event.unavailableDirs);
+  const blocked = getBlockedDirs();
+  const cueFiles = (event.cueFiles ?? []).filter(
+    (file) => !blocked.some((dir) => containsPath(dir, file)),
+  );
+  const cue = await syncCueTracks(cueFiles, dirs, event.unavailableDirs);
   scanning = false;
   broadcast("library:scanProgress", {
     phase: "done",
@@ -184,6 +202,7 @@ export const startScan = (dirs: string[], incremental = true): void => {
     return;
   }
 
+  const blocked = getBlockedDirs();
   scanning = true;
   libraryLog.info(`开始扫描 ${dirs.length} 个目录 (增量=${incremental})`);
 
@@ -192,7 +211,17 @@ export const startScan = (dirs: string[], incremental = true): void => {
 
   const engine = getEngine();
   let hasAudioUpdates = false;
-  engine.scanDirs(
+  // 兼容尚未重新生成声明的旧版原生模块，额外参数由新版扫描器处理
+  const scan: (
+    ...args: [
+      string[],
+      Parameters<typeof engine.scanDirs>[1],
+      string | undefined,
+      typeof incrementalData,
+      string[],
+    ]
+  ) => void = engine.scanDirs;
+  scan(
     dirs,
     (event: JsScanEvent) => {
       switch (event.eventType) {
@@ -201,8 +230,12 @@ export const startScan = (dirs: string[], incremental = true): void => {
           if (!scanning) break;
           // 批量写入数据库
           if (event.tracks && event.tracks.length > 0) {
-            upsertTracks(event.tracks.map(scannedToUpsert));
-            hasAudioUpdates = true;
+            // 旧版原生模块会忽略最后一个参数，入库时仍需过滤
+            const tracks = event.tracks.filter(
+              (track) => !blocked.some((dir) => containsPath(dir, track.path)),
+            );
+            upsertTracks(tracks.map(scannedToUpsert));
+            hasAudioUpdates ||= tracks.length > 0;
           }
           broadcast("library:scanProgress", {
             phase: "scanning",
@@ -228,6 +261,7 @@ export const startScan = (dirs: string[], incremental = true): void => {
     },
     getCoverCacheDir(),
     incrementalData,
+    blocked,
   );
 };
 

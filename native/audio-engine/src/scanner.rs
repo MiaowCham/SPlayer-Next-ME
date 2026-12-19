@@ -182,6 +182,7 @@ pub fn scan_directories(
     dirs: &[String],
     cover_cache_dir: Option<&str>,
     incremental_data: Option<&[FileRecord]>,
+    blocked_dirs: &[String],
     cancel: &AtomicBool,
     callback: &dyn Fn(ScanEvent),
 ) {
@@ -218,7 +219,20 @@ pub fn scan_directories(
             continue;
         }
         let mut had_traversal_error = false;
-        for entry in WalkDir::new(dir).follow_links(true) {
+        for entry in WalkDir::new(dir)
+            .follow_links(true)
+            .into_iter()
+            .filter_entry(|entry| {
+                !entry.file_type().is_dir()
+                    || !blocked_dirs.iter().any(|blocked| {
+                        if cfg!(windows) {
+                            entry.path().to_string_lossy().to_lowercase() == blocked.to_lowercase()
+                        } else {
+                            entry.path() == Path::new(blocked)
+                        }
+                    })
+            })
+        {
             let entry = match entry {
                 Ok(entry) => entry,
                 Err(error) => {
