@@ -129,10 +129,6 @@ const westernPunctuation: Record<string, string> = {
   "；": ";",
   "：": ":",
   "…": "...",
-  "「": '"',
-  "」": '"',
-  "『": '"',
-  "』": '"',
   "（": "(",
   "）": ")",
   "【": "[",
@@ -142,13 +138,28 @@ const westernPunctuation: Record<string, string> = {
 
 const symbolPattern = /[「」『』（）【】ー]/gu;
 
+/** 按嵌套深度转换日文引号，同一句的多个时间片共用深度 */
+const createQuoteConverter = (depth = 0) => {
+  return (value: string) =>
+    value.replace(/[「」『』]/gu, (mark) => {
+      const opening = mark === "「" || mark === "『";
+      if (!opening) depth = Math.max(0, depth - 1);
+      const quote = depth % 2 ? "'" : '"';
+      if (opening) depth++;
+      return quote;
+    });
+};
+
 /** 把原文中的全角排版符号按西文习惯补入逐行发音。 */
 const transferOriginalSymbols = (original: string, pronunciation: string): string => {
   let result = pronunciation.normalize("NFKC");
-  const leading = original.match(/^[「『（【]+/u)?.[0] ?? "";
-  const trailing = original.match(/[」』）】]+$/u)?.[0] ?? "";
+  const quoted = createQuoteConverter()(original);
+  const leading = quoted.slice(0, original.match(/^[「『（【]+/u)?.[0].length ?? 0);
+  const trailing = quoted.slice(quoted.length - (original.match(/[」』）】]+$/u)?.[0].length ?? 0));
   const prefix = [...leading].map((mark) => westernPunctuation[mark] ?? mark).join("");
   const suffix = [...trailing].map((mark) => westernPunctuation[mark] ?? mark).join("");
+  const depth = leading.replace(/[（【]/gu, "").length;
+  result = createQuoteConverter(/^[「『]/u.test(result) ? 0 : depth)(result);
   if (prefix && !result.startsWith(prefix)) result = `${prefix}${result}`;
   if (suffix && !result.endsWith(suffix)) result = `${result}${suffix}`;
 
@@ -235,13 +246,16 @@ export const promotePronunciation = (
             (index > 0 && /^\s/u.test(word)) ||
             (index < romanWords.length - 1 && /\s$/u.test(word)),
         ));
+    const convertQuotes = createQuoteConverter();
     const promoted: AmlLyricLine = {
       ...line,
       language: "und-Latn",
       preserveWordSpacing: true,
       __amllSkipWhitespaceSplit: true,
       words: line.words.map((word, index) => {
-        const pronunciation = word.romanWord;
+        const pronunciation = convertQuotes(
+          word.romanWord || (/^[「」『』]+$/u.test(word.word) ? word.word : ""),
+        );
         if (
           (preserveSpacing || forceSyllableSpacing) &&
           !word.word.trim() &&

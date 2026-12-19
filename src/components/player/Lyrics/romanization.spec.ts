@@ -256,6 +256,9 @@ describe("歌词音译渲染准备", () => {
   it("逐行发音提升时按西文习惯补全原文符号", () => {
     const quoted = createLine("mou ii yo", [undefined]);
     quoted.words[0].word = "「もういいよ」";
+    const nested = createLine("a 「b」 c", [undefined]);
+    nested.words[0].word = "『あ「い」う』";
+    expect(promotePronunciation(nested, "line").words[0].word).toBe(`"a 'b' c"`);
     const prolonged = createLine("a Tel mail tome te", [undefined]);
     prolonged.words[0].word = "あー Tel mail 止めて";
 

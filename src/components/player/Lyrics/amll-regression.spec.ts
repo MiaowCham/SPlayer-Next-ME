@@ -393,7 +393,10 @@ describe("AMLL 多行同亮抬高", () => {
       player.setAlignAnchor(anchor as LayoutAlignAnchor);
       const calculator = (
         player as unknown as {
-          layoutCalculator: { setLineHeight(index: number, height: number): void };
+          layoutCalculator: {
+            setLineHeight(index: number, height: number): void;
+            instructionPool: { y: number; height: number }[];
+          };
         }
       ).layoutCalculator;
       player.currentLyricGroups.forEach((_group, index) =>
@@ -410,6 +413,8 @@ describe("AMLL 多行同亮抬高", () => {
       player.calcLayout(LayoutReason.ConfigChange);
       const expected = 280 - (anchor === "center" ? 13 : anchor === "bottom" ? 26 : 0);
       expect(dots.mock.calls.at(-1)?.[1]).toBeCloseTo(expected);
+      const [before, after] = calculator.instructionPool;
+      expect(expected - before.y - before.height).toBeCloseTo(after.y - expected - 26);
       player.setCurrentTime(1500, true);
       player.calcLayout(LayoutReason.ConfigChange);
       expect(dots.mock.calls.at(-1)?.[1]).toBeCloseTo(expected);

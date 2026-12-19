@@ -1,3 +1,4 @@
+import { appleMusicLyricFormat } from "@shared/appleMusicLyrics";
 /**
  * 歌词匹配 IPC
  *
@@ -506,7 +507,7 @@ const getTrackCandidates = async (
     remote.push({
       id: candidateId("appleMusic", undefined, appleMusic.lyric),
       origin: "appleMusic",
-      format: "ttml",
+      format: appleMusicLyricFormat(appleMusic.lyric),
       filename: "apple-music.ttml",
       content: appleMusic.lyric,
       active: false,
@@ -809,6 +810,7 @@ const refetchCandidate = async (
       ? {
           ...candidate,
           content: result.lyric,
+          format: appleMusicLyricFormat(result.lyric),
           id: candidateId("appleMusic", undefined, result.lyric),
           extra: result.songId ? { id: result.songId } : candidate.extra,
         }
@@ -1228,9 +1230,7 @@ export const registerLyricsIpc = (): void => {
       try {
         return {
           ok: true,
-          data: await dedup(`appleMusicTTML:${track.source}:${track.id}`, () =>
-            fetchAppleMusicTTML(track),
-          ),
+          data: await fetchAppleMusicTTML(track),
         };
       } catch (err) {
         coreLog.warn(`[lyrics] fetchAppleMusicTTML(${track.title}) failed:`, err);

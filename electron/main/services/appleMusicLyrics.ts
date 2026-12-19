@@ -1,3 +1,5 @@
+import { appleMusicLyricFormat } from "@shared/appleMusicLyrics";
+import { getLocale } from "@main/utils/i18n";
 /**
  * Apple Music TTML 歌词来源。
  *
@@ -19,6 +21,7 @@ import {
 import { getAppleMusicMediaUserToken } from "./appleMusicLyricsToken";
 import {
   buildAppleMusicLyricQuery,
+  chineseLyricScript,
   pickAppleMusicSong,
   type AppleMusicMatchLevel,
   type AppleMusicSong,
@@ -54,10 +57,16 @@ const fetchResult = (
   songId?: string,
 ): AppleMusicTTMLFetchResult => ({ status, lyric, message, songId });
 
+/** 手动填写优先，留空跟随软件语言 */
+const translationLanguage = () =>
+  store.get("lyric.appleMusicTranslationLanguage")?.trim() ||
+  (getLocale() === "zh-CN" ? "zh-Hans-CN" : "en-US");
+
 /** 按歌曲与实际本地化参数隔离 AM 缓存，避免复用未请求发音的旧结果 */
 const buildCacheKey = (track: Track, language: string, script: string): string =>
   JSON.stringify([
     track.source,
+    "localized-v2",
     track.serverId ?? "",
     track.originalId ?? "",
     track.id,
@@ -242,17 +251,11 @@ const cacheLyric = (key: string, lyric: string): void => {
   if (lyricCache.size > LYRIC_CACHE_LIMIT) lyricCache.delete(lyricCache.keys().next().value!);
 };
 
-/**
- * 校验 TTML 是否为逐字歌词（Syllable-level）
- *
- * 只要主歌词中包含带 begin/end 时间戳的 <span> 即为逐字歌词。
- * 注意不能全局检查 itunes:timing="None"，因为内嵌的翻译段常被 Apple 标记为 None。
- * @param ttml - TTML 字符串
- */
-const isSyllableTTML = (ttml: string | null): boolean => {
-  if (!ttml || typeof ttml !== "string") return false;
-  return /<span\b[^>]*\b(begin|end)\s*=/i.test(ttml);
-};
+/** 保留带原生字幕的逐行歌词，排除没有时间轴的正文 */
+const isUsableTTML = (text: string): boolean =>
+  appleMusicLyricFormat(text) === "ttml" ||
+  (/<body\b[\s\S]*?<p\b[^>]*\bbegin\s*=/i.test(text) &&
+    /<translation\b[^>]*\btype=["']subtitle["'][^>]*>[\s\S]*?<text\b/i.test(text));
 
 /**
  * 预处理 TTML：将 Apple Music 的简体替换段 (translation type="replacement") 融合进主歌词中
@@ -316,17 +319,13 @@ const fetchAppleMusicTTMLResultUncached = async (
 ): Promise<AppleMusicTTMLFetchResult> => {
   const config = store.get("lyric");
   if (!config.enableAppleMusicTTMLLyric) return fetchResult("disabled");
-  const language = String(config.appleMusicTranslationLanguage ?? "zh-Hans-CN").trim();
+  const language = translationLanguage();
   const script = String(config.appleMusicTranslationScript ?? "").trim();
   const cacheKey = buildCacheKey(track, language, script);
-  const cached = getCachedTTML("appleMusic", cacheKey);
-  if (cached) {
-    if (!cached.content) return fetchResult("noMatch", null, "cache");
-    // 旧版可能缓存了逐行歌词，校验不通过时清理并重抓
-    if (!isSyllableTTML(cached.content)) {
-      setCachedTTML("appleMusic", cacheKey, null);
-      return fetchResult("noMatch", null, "cache");
-    }
+  // 指定版本时按下方曲库 ID 查缓存，避免命中同名歌曲的其他版本
+  const cached = targetSongId ? null : getCachedTTML("appleMusic", cacheKey);
+  if (cached?.fresh && !cached.content) return fetchResult("noMatch", null, "cache");
+  if (cached?.fresh && cached.content && isUsableTTML(cached.content)) {
     return fetchResult("available", cached.content, "cache");
   }
   const noMatch = (message?: string): AppleMusicTTMLFetchResult => {
@@ -383,7 +382,7 @@ const fetchAppleMusicTTMLResultUncached = async (
     const memoryCacheKey = `${accountStorefront}:${songId}:${query}`;
     const cached = lyricCache.get(memoryCacheKey);
     if (cached) {
-      if (isSyllableTTML(cached)) {
+      if (isUsableTTML(cached)) {
         coreLog.info(`[appleMusicLyrics] 命中内存歌词缓存: ${accountStorefront}:${songId}`);
         return fetchResult("available", cached, "cache", songId);
       }
@@ -403,24 +402,48 @@ const fetchAppleMusicTTMLResultUncached = async (
     }
     const attributes = (await response.json())?.data?.[0]?.attributes;
     if (!attributes) return noMatch("empty");
-    // 仅保留逐字歌词：displayType=2 为逐行歌词，SPlayer 需要逐字时间轴
-    if (attributes.displayType === 2 || String(attributes.displayType) === "2") {
-      coreLog.info(`[appleMusicLyrics] 歌词为逐行类型 (displayType=2)，丢弃: song=${songId}`);
-      return noMatch("displayType");
+    const targetScript = chineseLyricScript(language);
+    /** 优先采用带目标字幕的正文，避免空本地化覆盖有效原文 */
+    const selectBody = (data: typeof attributes): string => {
+      const bodies = [data?.ttmlLocalizations, data?.ttml].filter(
+        (value): value is string => typeof value === "string" && isUsableTTML(value),
+      );
+      return bodies.find(hasSubtitle) ?? bodies[0] ?? "";
+    };
+    /** 简繁标签可带地区后缀，字形替换段不算翻译 */
+    const hasSubtitle = (body: string): boolean =>
+      !!targetScript &&
+      Array.from(body.matchAll(/<translation\b([^>]*)>([\s\S]*?)<\/translation>/gi)).some(
+        ([, attrs, content]) =>
+          !/\btype=["']replacement["']/i.test(attrs) &&
+          chineseLyricScript(attrs.match(/xml:lang=["']([^"']+)["']/i)?.[1] ?? "") ===
+            targetScript &&
+          !!content.replace(/<[^>]*>/g, "").trim(),
+      );
+    let lyric = selectBody(attributes);
+    // 部分曲目多脚本请求只返回发音，单独按目标字形再取一次
+    if (targetScript && !hasSubtitle(lyric)) {
+      const fallback = new URLSearchParams(query);
+      fallback.set("l[script]", targetScript);
+      try {
+        const retry = await requestAppleMusic(
+          `/catalog/${accountStorefront}/songs/${songId}/syllable-lyrics?${fallback}`,
+          mediaUserToken,
+        );
+        if (retry.ok) {
+          const alternate = selectBody((await retry.json())?.data?.[0]?.attributes);
+          if (hasSubtitle(alternate) || !lyric) lyric = alternate;
+        }
+      } catch {
+        coreLog.warn(`[appleMusicLyrics] 中文字幕补取失败: song=${songId}`);
+      }
+      coreLog.info(
+        `[appleMusicLyrics] song=${songId}, script=${targetScript}, subtitle=${hasSubtitle(lyric)}`,
+      );
     }
-    let lyric = String(
-      (typeof attributes?.ttmlLocalizations === "string" && attributes.ttmlLocalizations) ||
-        attributes?.ttml ||
-        "",
-    );
     if (!lyric.trim()) {
       coreLog.info(`[appleMusicLyrics] 候选无可用 TTML: song=${songId}`);
       return noMatch("empty");
-    }
-    // 严格校验逐字时间轴，避免逐行歌词被当作有效内容返回
-    if (!isSyllableTTML(lyric)) {
-      coreLog.info(`[appleMusicLyrics] TTML 为逐行歌词（无逐字 span 标记），丢弃: song=${songId}`);
-      return noMatch("line");
     }
     // 预处理：将 Apple Music 简体替换段融合进主歌词
     lyric = applyReplacementTranslations(lyric);
@@ -436,7 +459,8 @@ const fetchAppleMusicTTMLResultUncached = async (
 
 /** Apple Music 搜索请求去重；缓存命中时不会访问网络。 */
 export const fetchAppleMusicTTMLResult = (track: Track): Promise<AppleMusicTTMLFetchResult> => {
-  const key = JSON.stringify([track.source, track.id, track.title, track.artists]);
+  const config = store.get("lyric");
+  const key = buildCacheKey(track, translationLanguage(), config.appleMusicTranslationScript);
   const existing = inflight.get(key);
   if (existing) return existing;
   const request = fetchAppleMusicTTMLResultUncached(track).finally(() => inflight.delete(key));
@@ -452,17 +476,11 @@ export const fetchAppleMusicTTML = async (track: Track): Promise<string | null> 
 export const getCachedAppleMusicTTML = (track: Track): string | null => {
   const config = store.get("lyric");
   if (!config.enableAppleMusicTTMLLyric) return null;
-  const language = String(config.appleMusicTranslationLanguage ?? "zh-Hans-CN").trim();
+  const language = translationLanguage();
   const script = String(config.appleMusicTranslationScript ?? "").trim();
   const key = buildCacheKey(track, language, script);
   const cached = getCachedTTML("appleMusic", key);
-  if (!cached?.content) return null;
-  // 旧版本可能缓存了逐行歌词，校验不通过时清理并视为未命中
-  if (!isSyllableTTML(cached.content)) {
-    setCachedTTML("appleMusic", key, null);
-    return null;
-  }
-  return cached.content;
+  return cached?.fresh && cached.content && isUsableTTML(cached.content) ? cached.content : null;
 };
 
 /**
@@ -475,7 +493,7 @@ export const invalidateAppleMusicLyricVersion = async (
   content: string,
 ): Promise<void> => {
   await Promise.allSettled([...inflight.values()]);
-  const language = String(store.get("lyric.appleMusicTranslationLanguage") ?? "zh-Hans-CN").trim();
+  const language = translationLanguage();
   const script = String(store.get("lyric.appleMusicTranslationScript") ?? "").trim();
   deleteTtmlVersionCache("appleMusic", content, buildCacheKey(track, language, script));
   for (const [key, value] of lyricCache) if (value === content) lyricCache.delete(key);
@@ -496,9 +514,7 @@ export const refetchAppleMusicLyricVersion = async (
   await invalidateAppleMusicLyricVersion(track, content);
   const result = await fetchAppleMusicTTMLResultUncached(track, songId);
   if (!result.lyric) {
-    const language = String(
-      store.get("lyric.appleMusicTranslationLanguage") ?? "zh-Hans-CN",
-    ).trim();
+    const language = translationLanguage();
     const script = String(store.get("lyric.appleMusicTranslationScript") ?? "").trim();
     setCachedTTML("appleMusic", buildCacheKey(track, language, script), content);
   }

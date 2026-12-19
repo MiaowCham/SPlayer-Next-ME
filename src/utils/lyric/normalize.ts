@@ -25,7 +25,7 @@ export const normalizeLyricLines = (lines: LyricLine[]): void => {
     }
   }
 
-  // 同步行/词时间戳
+  // 同步行/词时间戳，并修复非零行内异常归零（0/0）的词时间戳
   for (const line of lines) {
     const words = line.words;
     if (
@@ -37,8 +37,23 @@ export const normalizeLyricLines = (lines: LyricLine[]): void => {
       words[0].startTime = line.startTime;
       words[0].endTime = line.endTime;
     } else if (words.length > 0) {
+      const hasNonZeroTiming =
+        line.startTime > 0 ||
+        line.endTime > 0 ||
+        words.some((word) => word.startTime > 0 || word.endTime > 0);
+      if (hasNonZeroTiming) {
+        for (let i = 0; i < words.length; i++) {
+          const word = words[i];
+          if (word.startTime !== 0 || word.endTime !== 0) continue;
+          const start = i > 0 ? words[i - 1].endTime : line.startTime;
+          const next = words.slice(i + 1).find((item) => item.startTime > 0 || item.endTime > 0);
+          const end = next ? next.startTime : Math.max(line.endTime, start);
+          word.startTime = start;
+          word.endTime = Math.max(start, end);
+        }
+      }
       line.startTime = words[0].startTime;
-      line.endTime = words[words.length - 1].endTime;
+      line.endTime = Math.max(words[words.length - 1].endTime, line.startTime);
     }
   }
 

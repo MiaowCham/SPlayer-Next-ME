@@ -57,9 +57,9 @@ describe("Apple Music TTML 歌词来源", () => {
     expect(pickAppleMusicSong(track, [candidate], "loose")?.id).toBe(candidate.id);
   });
 
-  it("发音脚本留空时保留中文翻译并仅请求 en-Latn", () => {
+  it("发音脚本留空时保留中文翻译并推导简体脚本", () => {
     expect(buildAppleMusicLyricQuery("zh-Hans-CN", "")).toBe(
-      "extend=ttmlLocalizations&l%5Blyrics%5D=zh-Hans-CN&l%5Bscript%5D=en-Latn",
+      "extend=ttmlLocalizations&l%5Blyrics%5D=zh-Hans-CN&l%5Bscript%5D=zh-Hans%2Cen-Latn",
     );
   });
 
@@ -68,7 +68,7 @@ describe("Apple Music TTML 歌词来源", () => {
       buildAppleMusicLyricQuery("zh-Hans-CN", "ja-Jpan, en-Latn,EN-latn,ko-Kore"),
     );
     expect(params.get("l[lyrics]")).toBe("zh-Hans-CN");
-    expect(params.get("l[script]")).toBe("ja-Jpan,en-Latn,ko-Kore");
+    expect(params.get("l[script]")).toBe("ja-Jpan,en-Latn,ko-Kore,zh-Hans");
   });
 
   it("未指定翻译时仍请求发音", () => {

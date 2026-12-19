@@ -69,6 +69,12 @@ export const pickAppleMusicSong = (
   return bestScore >= minimumScore[level] ? best : null;
 };
 
+/** 从中文语言标签推导 AM 使用的字形脚本 */
+export const chineseLyricScript = (language: string): string => {
+  if (!/^zh(?:-|$)/i.test(language)) return "";
+  return /^zh-(?:Hant|TW|HK|MO)(?:-|$)/i.test(language) ? "zh-Hant" : "zh-Hans";
+};
+
 /**
  * 保留 AM 翻译语言和脚本优先级，同时请求拉丁字母发音
  * @param language - 翻译语言标签
@@ -79,7 +85,7 @@ export const buildAppleMusicLyricQuery = (language: string, script: string): str
   const params = new URLSearchParams({ extend: "ttmlLocalizations" });
   if (language) params.set("l[lyrics]", language);
   const scripts = new Map<string, string>();
-  for (const tag of [...script.split(","), "en-Latn"]) {
+  for (const tag of [...script.split(","), chineseLyricScript(language), "en-Latn"]) {
     const value = tag.trim();
     const key = value.toLowerCase();
     if (value && !scripts.has(key)) scripts.set(key, value);

@@ -1,5 +1,5 @@
 diff --git a/dist/amll-core.cjs b/dist/amll-core.cjs
-index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab987d0a55 100644
+index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..dba7bf1473cedb31c74fefee72c86272e8dbe6cf 100644
 --- a/dist/amll-core.cjs
 +++ b/dist/amll-core.cjs
 @@ -39,7 +39,7 @@ let _pixi_filter_bulge_pinch = require("@pixi/filter-bulge-pinch");
@@ -23,7 +23,19 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  }
  /**
  * 将行级时间戳强行设为字级时间戳
-@@ -4960,6 +4963,14 @@ var TimelineController = class {
+@@ -4277,6 +4280,11 @@ var LayoutCalculator = class {
+ 			return this.resolvedMetrics;
+ 		}
+ 		this.updateFocalMetrics(ctx.target, interludeTotalHeight, activeInterludeAnchor, ctx.bottomLineHeight, config);
++		// 锚点对齐可见圆点，整组歌词一起移动，保留间奏上下等距留白
++		if (ctx.target.type === "interlude" && ctx.interlude?.dotMargin) {
++			if (config.alignAnchor === LayoutAlignAnchor.Top) this.resolvedMetrics.anchorOffset += ctx.interlude.dotMargin;
++			else if (config.alignAnchor === LayoutAlignAnchor.Bottom) this.resolvedMetrics.anchorOffset -= ctx.interlude.dotMargin;
++		}
+ 		this.resolvedMetrics.isValid = true;
+ 		return this.resolvedMetrics;
+ 	}
+@@ -4960,6 +4968,14 @@ var TimelineController = class {
  		else this.performPlayback(time);
  		if (activeInterlude && this.playingGroupsSet.size === 0) this.flushAllHighlighted();
  		if (isPastLastLine) this.flushAllHighlighted();
@@ -38,16 +50,15 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  		this.updateInterludeFocus(activeInterlude);
  		const isInterludeChanged = prevInterlude !== activeInterlude;
  		const isFocusChanged = prevFocusOnInterlude !== this.snapshot.isFocusOnInterlude;
-@@ -5791,7 +5802,7 @@ var LyricPlayerBase = class extends EventTarget {
- 		if (result.hasInterlude && canDisplayInterlude && interlude) {
- 			const nextLineIndex = interlude.anchorLineIndex + 1;
- 			const targetX = this.currentLyricGroups[nextLineIndex]?.mainLine.getLine().isDuet ?? false ? this.size[0] - this.layoutState.interludeDotsSize[0] : 0;
--			this.interludeDots.setTransform(targetX, result.interludeY + dotMargin, strategy.snapPosY || !this.getEnableSpring());
-+			this.interludeDots.setTransform(targetX, result.interludeY + (this.layoutConfig.alignAnchor === LayoutAlignAnchor.Top ? 0 : this.layoutConfig.alignAnchor === LayoutAlignAnchor.Bottom ? dotMargin * 2 : dotMargin), strategy.snapPosY || !this.getEnableSpring());
- 		}
- 		const visual = this.visualFrame;
- 		visual.latestIndex = snapshot.latestHighlightedIndex ?? snapshot.scrollToIndex;
-@@ -5826,11 +5837,11 @@ var LyricPlayerBase = class extends EventTarget {
+@@ -5783,6 +5799,7 @@ var LyricPlayerBase = class extends EventTarget {
+ 				anchorIndex: 0
+ 			};
+ 			ctx.interlude.totalHeight = totalInterludeHeight;
++			ctx.interlude.dotMargin = dotMargin;
+ 			ctx.interlude.anchorIndex = interludeAnchorIndex;
+ 		} else ctx.interlude = void 0;
+ 		const { bounds, session } = this.layoutCalculator.beginFrame(ctx, this.layoutConfig);
+@@ -5826,11 +5843,11 @@ var LyricPlayerBase = class extends EventTarget {
  	}
  	/**
  	* 推导某一行是否处于激活状态
@@ -62,7 +73,7 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  	}
  	/**
  	* 推导一行的目标透明度
-@@ -7275,7 +7286,7 @@ const WHITESPACE_RE = /\s/g;
+@@ -7275,7 +7292,7 @@ const WHITESPACE_RE = /\s/g;
  * @param words 输入的单词数组
  * @returns 重新分组后的单词数组
  */
@@ -71,7 +82,7 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  	const result = [];
  	let currentGroup = [];
  	const flushGroup = () => {
-@@ -7307,6 +7318,12 @@ function chunkAndSplitLyricWords(words) {
+@@ -7307,6 +7324,12 @@ function chunkAndSplitLyricWords(words) {
  			});
  			continue;
  		}
@@ -84,7 +95,7 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  		if (hasRuby) {
  			const leadingSpaceMatch = w.word.match(/^\s+/);
  			const trailingSpaceMatch = w.word.match(/\s+$/);
-@@ -7576,7 +7593,7 @@ function createFloatAnimation(wordEl, options) {
+@@ -7576,7 +7599,7 @@ function createFloatAnimation(wordEl, options) {
  	const { word, lineStartTime, isBG } = options;
  	const delay = word.startTime - lineStartTime;
  	const duration = Math.max(1e3, word.endTime - word.startTime);
@@ -93,7 +104,7 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  	if (isBG) up *= 2;
  	const a = wordEl.animate([{ transform: "translateY(0px)" }, { transform: `translateY(${-up}em)` }], {
  		duration: Number.isFinite(duration) ? duration : 0,
-@@ -8264,12 +8281,14 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8264,12 +8287,14 @@ var LyricLineEl = class extends LyricLineBase {
  	lastWord;
  	async resume() {
  		if (!this.isEnabled) return;
@@ -109,7 +120,7 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  	}
  	async pause() {
  		if (!this.isEnabled) return;
-@@ -8283,12 +8302,14 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8283,12 +8308,14 @@ var LyricLineEl = class extends LyricLineBase {
  		if (!this.built) {
  			this.rebuildElement();
  			this.built = true;
@@ -125,7 +136,7 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  	}
  	rebuildStyle() {
  		const style = this.element.style;
-@@ -8309,7 +8330,7 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8309,7 +8336,7 @@ var LyricLineEl = class extends LyricLineBase {
  			this.syncMaskAfterRebuild();
  			return;
  		}
@@ -134,7 +145,7 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  		main.innerHTML = "";
  		for (const chunk of chunkedWords) this.buildWord(chunk, main);
  		this.setSubLinesText(trans, roman);
-@@ -8338,8 +8359,15 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8338,8 +8365,15 @@ var LyricLineEl = class extends LyricLineBase {
  	createWord(word, shouldEmphasize, floatWord = word) {
  		const mainWordEl = document.createElement("span");
  		const subElements = [];
@@ -152,7 +163,7 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  		const wordTextContainer = this.lineHasRubyWords ? document.createElement("span") : wordContainer;
  		if (this.lineHasRubyWords) {
  			const rubyWordEl = document.createElement("span");
-@@ -8356,8 +8384,8 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8356,8 +8390,8 @@ var LyricLineEl = class extends LyricLineBase {
  			wordContainer.classList.add(lyric_player_module_default.wordBody);
  			wordTextContainer.classList.add(lyric_player_module_default.rubyBaseWord);
  			wordContainer.appendChild(wordTextContainer);
@@ -163,7 +174,7 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  		}
  		const displayWord = word.word;
  		if (shouldEmphasize) {
-@@ -8380,20 +8408,29 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8380,20 +8414,29 @@ var LyricLineEl = class extends LyricLineBase {
  			wordEl.textContent = displayWord.trim();
  			wordTextContainer.appendChild(wordEl);
  		} else if (romanWord.length === 0) wordTextContainer.textContent = displayWord.trim();
@@ -196,7 +207,7 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  			})],
  			width: 0,
  			height: 0,
-@@ -8422,7 +8459,8 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8422,7 +8465,8 @@ var LyricLineEl = class extends LyricLineBase {
  			wordType: "normal",
  			obscene: false
  		});
@@ -206,7 +217,7 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  		const wrapperWordEl = document.createElement("span");
  		wrapperWordEl.classList.add(lyric_player_module_default.emphasizeWrapper);
  		const characterElements = [];
-@@ -8507,12 +8545,32 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8507,12 +8551,32 @@ var LyricLineEl = class extends LyricLineBase {
  		this.maskSignature = signature;
  		if (this.balancer && LyricLineBase.wordSegmenter) this.balancer.balanceLineBreaks(this.lyricPlayer._getIsNonDynamic(), this.splittedWords.length > 0, LyricLineBase.wordSegmenter, mainStyle);
  		this.maskAnimator?.dispose();
@@ -241,7 +252,7 @@ index bd8e38c6cfa8cef4f6fc947f14153501f4c21781..bd688afc27478c9d79d471fa84d81cab
  		this.maskAnimator.apply();
  		this.brightness.sync(true);
  		if (this.isEnabled) {
-@@ -8532,6 +8590,7 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8532,6 +8596,7 @@ var LyricLineEl = class extends LyricLineBase {
  	}
  	setTransform(scale = this.scale, opacity = this.opacity, blur = 0, delay = Duration.ZERO, mode = LyricLineRenderMode.SOLID, inBrightnessWindow = true) {
  		super.setTransform(scale, opacity, blur, delay);
@@ -276,7 +287,7 @@ index 61e67b08154f2f2eb4322ffdfeee491542e4c0b3..ee8bc89362b27ad8cfe745b1b65f9eb7
    /**
     * 全部歌词行中最晚的结束时间，用于判定歌曲是否播放完毕
 diff --git a/dist/amll-core.mjs b/dist/amll-core.mjs
-index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046e68acc34 100644
+index 952d88ab34be027661fdb7515aab91476c382617..b97466572f4fdafb5de2ecbd3e6f3ba1402e1895 100644
 --- a/dist/amll-core.mjs
 +++ b/dist/amll-core.mjs
 @@ -3721,7 +3721,10 @@ const DEFAULT_OPTIMIZE_OPTIONS = {
@@ -291,7 +302,19 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  }
  /**
  * 将行级时间戳强行设为字级时间戳
-@@ -4927,6 +4930,14 @@ var TimelineController = class {
+@@ -4244,6 +4247,11 @@ var LayoutCalculator = class {
+ 			return this.resolvedMetrics;
+ 		}
+ 		this.updateFocalMetrics(ctx.target, interludeTotalHeight, activeInterludeAnchor, ctx.bottomLineHeight, config);
++		// 锚点对齐可见圆点，整组歌词一起移动，保留间奏上下等距留白
++		if (ctx.target.type === "interlude" && ctx.interlude?.dotMargin) {
++			if (config.alignAnchor === LayoutAlignAnchor.Top) this.resolvedMetrics.anchorOffset += ctx.interlude.dotMargin;
++			else if (config.alignAnchor === LayoutAlignAnchor.Bottom) this.resolvedMetrics.anchorOffset -= ctx.interlude.dotMargin;
++		}
+ 		this.resolvedMetrics.isValid = true;
+ 		return this.resolvedMetrics;
+ 	}
+@@ -4927,6 +4935,14 @@ var TimelineController = class {
  		else this.performPlayback(time);
  		if (activeInterlude && this.playingGroupsSet.size === 0) this.flushAllHighlighted();
  		if (isPastLastLine) this.flushAllHighlighted();
@@ -306,16 +329,15 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  		this.updateInterludeFocus(activeInterlude);
  		const isInterludeChanged = prevInterlude !== activeInterlude;
  		const isFocusChanged = prevFocusOnInterlude !== this.snapshot.isFocusOnInterlude;
-@@ -5758,7 +5769,7 @@ var LyricPlayerBase = class extends EventTarget {
- 		if (result.hasInterlude && canDisplayInterlude && interlude) {
- 			const nextLineIndex = interlude.anchorLineIndex + 1;
- 			const targetX = this.currentLyricGroups[nextLineIndex]?.mainLine.getLine().isDuet ?? false ? this.size[0] - this.layoutState.interludeDotsSize[0] : 0;
--			this.interludeDots.setTransform(targetX, result.interludeY + dotMargin, strategy.snapPosY || !this.getEnableSpring());
-+			this.interludeDots.setTransform(targetX, result.interludeY + (this.layoutConfig.alignAnchor === LayoutAlignAnchor.Top ? 0 : this.layoutConfig.alignAnchor === LayoutAlignAnchor.Bottom ? dotMargin * 2 : dotMargin), strategy.snapPosY || !this.getEnableSpring());
- 		}
- 		const visual = this.visualFrame;
- 		visual.latestIndex = snapshot.latestHighlightedIndex ?? snapshot.scrollToIndex;
-@@ -5793,11 +5804,11 @@ var LyricPlayerBase = class extends EventTarget {
+@@ -5750,6 +5766,7 @@ var LyricPlayerBase = class extends EventTarget {
+ 				anchorIndex: 0
+ 			};
+ 			ctx.interlude.totalHeight = totalInterludeHeight;
++			ctx.interlude.dotMargin = dotMargin;
+ 			ctx.interlude.anchorIndex = interludeAnchorIndex;
+ 		} else ctx.interlude = void 0;
+ 		const { bounds, session } = this.layoutCalculator.beginFrame(ctx, this.layoutConfig);
+@@ -5793,11 +5810,11 @@ var LyricPlayerBase = class extends EventTarget {
  	}
  	/**
  	* 推导某一行是否处于激活状态
@@ -330,7 +352,7 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  	}
  	/**
  	* 推导一行的目标透明度
-@@ -7242,7 +7253,7 @@ const WHITESPACE_RE = /\s/g;
+@@ -7242,7 +7259,7 @@ const WHITESPACE_RE = /\s/g;
  * @param words 输入的单词数组
  * @returns 重新分组后的单词数组
  */
@@ -339,7 +361,7 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  	const result = [];
  	let currentGroup = [];
  	const flushGroup = () => {
-@@ -7274,6 +7285,12 @@ function chunkAndSplitLyricWords(words) {
+@@ -7274,6 +7291,12 @@ function chunkAndSplitLyricWords(words) {
  			});
  			continue;
  		}
@@ -352,7 +374,7 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  		if (hasRuby) {
  			const leadingSpaceMatch = w.word.match(/^\s+/);
  			const trailingSpaceMatch = w.word.match(/\s+$/);
-@@ -7543,7 +7560,7 @@ function createFloatAnimation(wordEl, options) {
+@@ -7543,7 +7566,7 @@ function createFloatAnimation(wordEl, options) {
  	const { word, lineStartTime, isBG } = options;
  	const delay = word.startTime - lineStartTime;
  	const duration = Math.max(1e3, word.endTime - word.startTime);
@@ -361,7 +383,7 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  	if (isBG) up *= 2;
  	const a = wordEl.animate([{ transform: "translateY(0px)" }, { transform: `translateY(${-up}em)` }], {
  		duration: Number.isFinite(duration) ? duration : 0,
-@@ -8231,12 +8248,14 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8231,12 +8254,14 @@ var LyricLineEl = class extends LyricLineBase {
  	lastWord;
  	async resume() {
  		if (!this.isEnabled) return;
@@ -377,7 +399,7 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  	}
  	async pause() {
  		if (!this.isEnabled) return;
-@@ -8250,12 +8269,14 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8250,12 +8275,14 @@ var LyricLineEl = class extends LyricLineBase {
  		if (!this.built) {
  			this.rebuildElement();
  			this.built = true;
@@ -393,7 +415,7 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  	}
  	rebuildStyle() {
  		const style = this.element.style;
-@@ -8276,7 +8297,7 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8276,7 +8303,7 @@ var LyricLineEl = class extends LyricLineBase {
  			this.syncMaskAfterRebuild();
  			return;
  		}
@@ -402,7 +424,7 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  		main.innerHTML = "";
  		for (const chunk of chunkedWords) this.buildWord(chunk, main);
  		this.setSubLinesText(trans, roman);
-@@ -8305,8 +8326,15 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8305,8 +8332,15 @@ var LyricLineEl = class extends LyricLineBase {
  	createWord(word, shouldEmphasize, floatWord = word) {
  		const mainWordEl = document.createElement("span");
  		const subElements = [];
@@ -420,7 +442,7 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  		const wordTextContainer = this.lineHasRubyWords ? document.createElement("span") : wordContainer;
  		if (this.lineHasRubyWords) {
  			const rubyWordEl = document.createElement("span");
-@@ -8323,8 +8351,8 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8323,8 +8357,8 @@ var LyricLineEl = class extends LyricLineBase {
  			wordContainer.classList.add(lyric_player_module_default.wordBody);
  			wordTextContainer.classList.add(lyric_player_module_default.rubyBaseWord);
  			wordContainer.appendChild(wordTextContainer);
@@ -431,7 +453,7 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  		}
  		const displayWord = word.word;
  		if (shouldEmphasize) {
-@@ -8347,20 +8375,29 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8347,20 +8381,29 @@ var LyricLineEl = class extends LyricLineBase {
  			wordEl.textContent = displayWord.trim();
  			wordTextContainer.appendChild(wordEl);
  		} else if (romanWord.length === 0) wordTextContainer.textContent = displayWord.trim();
@@ -464,7 +486,7 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  			})],
  			width: 0,
  			height: 0,
-@@ -8389,7 +8426,8 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8389,7 +8432,8 @@ var LyricLineEl = class extends LyricLineBase {
  			wordType: "normal",
  			obscene: false
  		});
@@ -474,7 +496,7 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  		const wrapperWordEl = document.createElement("span");
  		wrapperWordEl.classList.add(lyric_player_module_default.emphasizeWrapper);
  		const characterElements = [];
-@@ -8474,12 +8512,32 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8474,12 +8518,32 @@ var LyricLineEl = class extends LyricLineBase {
  		this.maskSignature = signature;
  		if (this.balancer && LyricLineBase.wordSegmenter) this.balancer.balanceLineBreaks(this.lyricPlayer._getIsNonDynamic(), this.splittedWords.length > 0, LyricLineBase.wordSegmenter, mainStyle);
  		this.maskAnimator?.dispose();
@@ -509,7 +531,7 @@ index 952d88ab34be027661fdb7515aab91476c382617..a02832804c6d0f3bd7555a99bdd04046
  		this.maskAnimator.apply();
  		this.brightness.sync(true);
  		if (this.isEnabled) {
-@@ -8499,6 +8557,7 @@ var LyricLineEl = class extends LyricLineBase {
+@@ -8499,6 +8563,7 @@ var LyricLineEl = class extends LyricLineBase {
  	}
  	setTransform(scale = this.scale, opacity = this.opacity, blur = 0, delay = Duration.ZERO, mode = LyricLineRenderMode.SOLID, inBrightnessWindow = true) {
  		super.setTransform(scale, opacity, blur, delay);

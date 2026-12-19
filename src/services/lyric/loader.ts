@@ -1,3 +1,4 @@
+import { appleMusicLyricFormat } from "@shared/appleMusicLyrics";
 /**
  * 当前歌曲歌词加载服务
  */
@@ -493,7 +494,7 @@ const tryCachedAppleMusic = async (token: number, track: Track): Promise<boolean
   if (token !== currentToken || !response.ok || !response.data) return false;
   return commitAndHasParsed(
     token,
-    { source: "online", format: "ttml", provider: "appleMusic" },
+    { source: "online", format: appleMusicLyricFormat(response.data), provider: "appleMusic" },
     { content: response.data },
   );
 };

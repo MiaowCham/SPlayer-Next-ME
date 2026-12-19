@@ -74,7 +74,10 @@ describe("applyLyricCjkTransform", () => {
 
     const result = await applyLyricCjkTransform(lines, "traditional");
 
-    assert.deepEqual(calls, [{ texts: ["我喜欢你", "我爱你"], mode: "s2t" }]);
+    assert.deepEqual(calls, [
+      { texts: ["我爱你", "我喜欢你"], mode: "t2s" },
+      { texts: ["我喜欢你", "我爱你"], mode: "s2t" },
+    ]);
     assert.equal(result[0].words[0].word, "我愛你");
     assert.equal(result[0].translatedLyric, "我喜歡你");
     assert.equal(result[0].words[0].ruby?.[0].word, "あい");
@@ -112,8 +115,7 @@ describe("applyLyricCjkTransform", () => {
     globalWindow.window = {
       api: {
         opencc: {
-          convertBatch: async (texts) =>
-            texts.map((text) => text.replaceAll("愛", "爱")),
+          convertBatch: async (texts) => texts.map((text) => text.replaceAll("愛", "爱")),
         },
       },
     };
@@ -128,5 +130,56 @@ describe("applyLyricCjkTransform", () => {
     assert.equal(result[0].translatedLyric, "");
     assert.equal(result[0].words[0].word, "我爱你");
     assert.equal(result[1].translatedLyric, "Hello");
+  });
+
+  it("简繁互配时按偏好自动选用正文并隐藏对应翻译（含默认偏好与纯汉字行）", async () => {
+    const mockConvert = async (texts: string[], mode: string) =>
+      texts.map((text) =>
+        mode === "t2s"
+          ? text.replaceAll("愛", "爱").replaceAll("時", "时").replaceAll("間", "间")
+          : text.replaceAll("爱", "愛").replaceAll("时", "時").replaceAll("间", "間"),
+      );
+    globalWindow.window = { api: { opencc: { convertBatch: mockConvert } } };
+
+    const tradMainSimpTrans = [
+      createLine("我愛你", {
+        translatedLyric: "我爱你",
+        words: [
+          { word: "我", startTime: 0, endTime: 300 },
+          { word: "愛", startTime: 300, endTime: 600 },
+          { word: "你", startTime: 600, endTime: 1000 },
+        ],
+      }),
+    ];
+    const pickedSimp = await applyLyricCjkTransform(tradMainSimpTrans, "simplified");
+    assert.equal(pickedSimp[0].words.map((w) => w.word).join(""), "我爱你");
+    assert.equal(pickedSimp[0].words[1].startTime, 300);
+    assert.equal(pickedSimp[0].translatedLyric, "");
+
+    const pickedTrad = await applyLyricCjkTransform(tradMainSimpTrans, "traditional");
+    assert.equal(pickedTrad[0].words.map((w) => w.word).join(""), "我愛你");
+    assert.equal(pickedTrad[0].translatedLyric, "");
+
+    const pickedDefault = await applyLyricCjkTransform(tradMainSimpTrans, "default");
+    assert.equal(pickedDefault[0].words.map((w) => w.word).join(""), "我愛你");
+    assert.equal(pickedDefault[0].translatedLyric, "");
+
+    const simpMainTradTrans = [createLine("我爱你", { translatedLyric: "我愛你" })];
+    const simpToTrad = await applyLyricCjkTransform(simpMainTradTrans, "traditional");
+    assert.equal(simpToTrad[0].words[0].word, "我愛你");
+    assert.equal(simpToTrad[0].translatedLyric, "");
+
+    const simpDefault = await applyLyricCjkTransform(simpMainTradTrans, "default");
+    assert.equal(simpDefault[0].words[0].word, "我爱你");
+    assert.equal(simpDefault[0].translatedLyric, "");
+
+    const undHaniPair = [
+      createLine("時間", { language: "und-Hani", translatedLyric: "时间" }),
+      createLine("未来", { language: "ja", translatedLyric: "未来" }),
+    ];
+    const mixed = await applyLyricCjkTransform(undHaniPair, "simplified");
+    assert.equal(mixed[0].words[0].word, "时间");
+    assert.equal(mixed[0].translatedLyric, "");
+    assert.equal(mixed[1].translatedLyric, "未来");
   });
 });

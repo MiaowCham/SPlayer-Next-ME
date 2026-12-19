@@ -1,3 +1,4 @@
+import { appleMusicLyricFormat } from "@shared/appleMusicLyrics";
 import type { Track, TrackDetail } from "@shared/types/player";
 import type {
   LyricData,
@@ -542,7 +543,11 @@ export const resolveAppleMusicTTML = async (track: Track): Promise<ResolvedLyric
   const response = await requestAppleMusicTTML(track);
   if (!response.ok || !response.data) return null;
   return {
-    source: { source: "online", format: "ttml", provider: "appleMusic" },
+    source: {
+      source: "online",
+      format: appleMusicLyricFormat(response.data),
+      provider: "appleMusic",
+    },
     input: { content: response.data },
   };
 };

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { mergeCjkSyllables } from "@/utils/lyric/mergeCjkSyllables";
 import type { LyricLine } from "@shared/types/lyrics";
 
 import { useSettingsStore } from "@/stores/settings";
@@ -30,11 +31,26 @@ const emit = defineEmits<{
 
 const settings = useSettingsStore();
 const media = useMediaStore();
-const spacing = computed(() => getLyricSpacing(settings.lyric, media.track, media.activeLyric));
-const displayedLines = computed(() =>
+const spacing = computed(() => {
+  const resolved = getLyricSpacing(settings.lyric, media.track, media.activeLyric);
+  return resolved === "auto" && props.lyricLines.some((line) => line.generatedPronunciation)
+    ? "original"
+    : resolved;
+});
+const spacedLines = computed(() =>
   spacing.value === "original"
     ? props.lyricLines.map((line) => ({ ...line, preserveRomanizationSpacing: true }))
     : props.lyricLines,
+);
+
+const displayedLines = computed(() =>
+  settings.lyric.cjkSyllableMerge
+    ? mergeCjkSyllables(
+        spacedLines.value,
+        settings.lyric.cjkSyllableMatch,
+        spacing.value === "spaces",
+      )
+    : spacedLines.value,
 );
 
 type LyricEngineInstance = {

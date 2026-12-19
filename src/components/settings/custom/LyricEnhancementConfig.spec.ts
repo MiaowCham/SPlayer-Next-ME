@@ -3,17 +3,23 @@ import { createI18n } from "vue-i18n";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import zhCN from "@/i18n/locales/zh-CN.json";
 import type { AiModelState } from "@shared/types/ai";
-import type { LyricDictionaryStatus } from "@shared/types/lyricEnhancement";
+import type { LyricDictionaryListStatus } from "@shared/types/lyricEnhancement";
 import LyricEnhancementConfig from "./LyricEnhancementConfig.vue";
 
 const fixtures = vi.hoisted(() => ({
+  show: vi.fn(),
   listModels: vi.fn(),
   dictionaryStatus: vi.fn(),
   downloadDictionary: vi.fn(),
+  cancelDictionaryDownload: vi.fn(),
   removeDictionary: vi.fn(),
+  onDictionaryStatus: vi.fn(() => () => {}),
   clearCache: vi.fn(),
 }));
 
+vi.mock("@/settings/useSettingsDialog", () => ({
+  useSettingsDialog: () => ({ initialHighlight: { value: undefined }, show: fixtures.show }),
+}));
 let wrapper: VueWrapper | undefined;
 let lyricCategory: (typeof import("@/settings/categories/lyric"))["default"];
 const cleanupListeners: (() => void)[] = [];
@@ -30,10 +36,15 @@ const models: AiModelState = {
   ],
   activeModelId: "model-1",
 };
-const notInstalled: LyricDictionaryStatus = {
-  installed: false,
-  downloading: false,
-  version: "1",
+const initialStatus: LyricDictionaryListStatus = {
+  state: "idle",
+  items: [
+    { id: "zh-pinyin", state: "missing", version: "1", received: 0, total: 324448 },
+    { id: "yue-jyutping", state: "missing", version: "1", received: 0, total: 388824 },
+    { id: "ja", state: "missing", version: "1", received: 0, total: 18300000 },
+    { id: "ko", state: "missing", version: "1", received: 0, total: 2050 },
+    { id: "ru", state: "missing", version: "1", received: 0, total: 946 },
+  ],
 };
 
 /** 挂载歌词增强设置面板 */
@@ -48,8 +59,12 @@ const mountConfig = (): VueWrapper =>
         }),
       ],
       stubs: {
-        AiModelConfig: { template: "<div data-test='ai-model-config' />" },
         SAlert: { template: "<div><slot /></div>" },
+        SCard: { template: "<div><slot /></div>" },
+        SDialog: {
+          props: ["open", "title"],
+          template: "<div v-if='open'><slot /><slot name='footer' :close='() => {}' /></div>",
+        },
         IconLucideBot: true,
         IconLucideBookOpen: true,
         IconLucideTrash2: true,
@@ -59,12 +74,6 @@ const mountConfig = (): VueWrapper =>
           template:
             "<button :disabled='disabled' :data-loading='String(loading)' @click='$emit(\"click\")'><slot name='icon' /><slot /></button>",
         },
-        SDialog: {
-          props: ["open", "title"],
-          emits: ["update:open"],
-          template:
-            "<div v-if='open' data-test='dialog'><slot /><button data-test='close' @click='$emit(\"update:open\", false)'>close</button></div>",
-        },
         STag: { template: "<span class='tag'><slot /></span>" },
       },
     },
@@ -72,9 +81,15 @@ const mountConfig = (): VueWrapper =>
 
 beforeEach(() => {
   fixtures.listModels.mockResolvedValue(models);
-  fixtures.dictionaryStatus.mockResolvedValue(notInstalled);
-  fixtures.downloadDictionary.mockResolvedValue({ ...notInstalled, installed: true });
-  fixtures.removeDictionary.mockResolvedValue(notInstalled);
+  fixtures.dictionaryStatus.mockResolvedValue(initialStatus);
+  fixtures.downloadDictionary.mockResolvedValue({
+    state: "idle",
+    items: initialStatus.items.map((item) =>
+      item.id === "zh-pinyin" ? { ...item, state: "ready", received: item.total } : item,
+    ),
+  });
+  fixtures.cancelDictionaryDownload.mockResolvedValue(initialStatus);
+  fixtures.removeDictionary.mockResolvedValue(initialStatus);
   fixtures.clearCache.mockResolvedValue(undefined);
   Object.assign(window, {
     api: {
@@ -83,7 +98,9 @@ beforeEach(() => {
       lyricEnhancement: {
         dictionaryStatus: fixtures.dictionaryStatus,
         downloadDictionary: fixtures.downloadDictionary,
+        cancelDictionaryDownload: fixtures.cancelDictionaryDownload,
         removeDictionary: fixtures.removeDictionary,
+        onDictionaryStatus: fixtures.onDictionaryStatus,
         clearCache: fixtures.clearCache,
       },
     },
@@ -106,13 +123,18 @@ afterEach(() => {
 });
 
 describe("歌词增强设置 UI", () => {
-  it("读取当前模型和词典状态，歌词设置页不挂载增强入口", async () => {
+  it("读取当前模型和词典列表状态，仅在歌词补全分区挂载管理入口", async () => {
     wrapper = mountConfig();
     await flushPromises();
     expect(wrapper.text()).toContain("翻译模型 · example-model");
-    expect(wrapper.text()).toContain(zhCN.settings.lyricEnhancement.notInstalled);
-    expect(wrapper.text()).toContain(zhCN.settings.lyricEnhancement.downloadDictionary);
+    expect(wrapper.text()).toContain("已安装 0 / 5");
+    expect(wrapper.text()).toContain(zhCN.settings.lyricEnhancement.manageDictionaries);
 
+    expect(
+      lyricCategory.sections
+        ?.find((item) => item.id === "lyricCompletion")
+        ?.items.some((item) => item.key === "completionModels"),
+    ).toBe(true);
     const section = lyricCategory.sections?.find(
       (item) => item.id === "lyricTranslationPronunciation",
     );
@@ -121,43 +143,43 @@ describe("歌词增强设置 UI", () => {
     }
   });
 
-  it("词典下载失败显示错误，成功后更新状态并通知当前歌词", async () => {
+  it("打开词典弹窗下载失败显示错误，成功后更新状态并通知当前歌词", async () => {
     wrapper = mountConfig();
     await flushPromises();
     const changed = vi.fn();
     window.addEventListener("lyric-enhancement:changed", changed);
     cleanupListeners.push(() => window.removeEventListener("lyric-enhancement:changed", changed));
 
-    fixtures.downloadDictionary.mockRejectedValueOnce(new Error("download failed"));
+    // 点击“管理词典”打开列表弹窗
     await wrapper.findAll("button")[1].trigger("click");
+    await flushPromises();
+    expect(wrapper.text()).toContain(zhCN.settings.lyricEnhancement.dictionaries["ru"].label);
+
+    const downloadButtons = () =>
+      wrapper!.findAll("button").filter((btn) => btn.text().includes("下载"));
+
+    fixtures.downloadDictionary.mockRejectedValueOnce(new Error("download failed"));
+    await downloadButtons()[0].trigger("click");
     await flushPromises();
     expect(wrapper.get('[role="alert"]').text()).toContain("download failed");
     expect(changed).not.toHaveBeenCalled();
-    expect(wrapper.findAll("button")[1].attributes("disabled")).toBeUndefined();
-    expect(wrapper.findAll("button")[1].attributes("data-loading")).toBe("false");
 
-    fixtures.downloadDictionary.mockResolvedValueOnce({ ...notInstalled, installed: true });
-    await wrapper.findAll("button")[1].trigger("click");
+    fixtures.downloadDictionary.mockResolvedValueOnce({
+      state: "idle",
+      items: initialStatus.items.map((item) =>
+        item.id === "zh-pinyin" ? { ...item, state: "ready", received: item.total } : item,
+      ),
+    });
+    await downloadButtons()[0].trigger("click");
     await flushPromises();
-    expect(wrapper.text()).toContain(zhCN.settings.lyricEnhancement.installed);
+    expect(wrapper.text()).toContain("已安装 1 / 5");
     expect(changed).toHaveBeenCalledTimes(1);
   });
 
-  it("关闭模型配置弹窗后重新读取模型和词典状态并通知当前歌词", async () => {
+  it("定位到 AI 模型设置页", async () => {
     wrapper = mountConfig();
     await flushPromises();
-    const changed = vi.fn();
-    window.addEventListener("lyric-enhancement:changed", changed);
-    cleanupListeners.push(() => window.removeEventListener("lyric-enhancement:changed", changed));
-
     await wrapper.findAll("button")[0].trigger("click");
-    await flushPromises();
-    expect(wrapper.find("[data-test='ai-model-config']").exists()).toBe(true);
-
-    await wrapper.get("[data-test='close']").trigger("click");
-    await flushPromises();
-    expect(fixtures.listModels).toHaveBeenCalledTimes(2);
-    expect(fixtures.dictionaryStatus).toHaveBeenCalledTimes(2);
-    expect(changed).toHaveBeenCalledTimes(1);
+    expect(fixtures.show).toHaveBeenCalledWith("servicesMore", "aiModelConfig");
   });
 });

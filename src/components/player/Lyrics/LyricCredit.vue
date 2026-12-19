@@ -4,7 +4,15 @@ import { useSettingsStore } from "@/stores/settings";
 import { lyricCreation } from "@/utils/lyric/creation";
 
 const media = useMediaStore();
-const creation = computed(() => lyricCreation(media.lyricContent));
+const creation = computed(() => {
+  const original = lyricCreation(media.lyricContent);
+  return {
+    translation:
+      original.translation || media.parsedLyric.some((line) => line.generatedTranslation),
+    pronunciation:
+      original.pronunciation || media.parsedLyric.some((line) => line.generatedPronunciation),
+  };
+});
 const settings = useSettingsStore();
 const isChineseLocale = computed(() => settings.locale.startsWith("zh"));
 /** 创作者名单按中文/西文环境选用顿号或逗号连接。 */

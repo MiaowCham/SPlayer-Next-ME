@@ -1,3 +1,4 @@
+import lyricCompletion from "./lyricCompletion";
 import type { SettingCategory } from "@/types/settings-schema";
 import { useSettingsStore } from "@/stores/settings";
 import AmllDbServerConfig from "@/components/settings/custom/AmllDbServerConfig.vue";
@@ -227,6 +228,7 @@ const lyricCategory: SettingCategory = {
         },
       ],
     },
+    lyricCompletion,
     {
       id: "lyricGeneral",
       icon: IconLucideType,

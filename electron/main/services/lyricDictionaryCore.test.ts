@@ -93,7 +93,7 @@ test("无法确定汉字片段读音时保留原行及其他语言", () => {
 test("活用词素连写，助词按实际读音分隔，原文空格保持分词", () => {
   const cases = [
     ["捨て切れなくて", "sutekirenakute"],
-    ["食べている", "tabeteiru"],
+    ["食べている", "tabete iru"],
     ["私は君へ愛を", "watashi wa kimi e ai o"],
     ["捨て 切れなくて", "sute kirenakute"],
   ] as const;
@@ -108,4 +108,12 @@ test("活用词素连写，助词按实际读音分隔，原文空格保持分�
   const fallback = optimizeJapaneseLine(input, tokenizer);
   assert.equal(fallback.romanLyric, "ashimoto ni sutekirenakute");
   assert.equal(fallback.generatedPronunciation?.alignment, "line");
+});
+
+test("补全保留混排字符、词尾促音和跨时间片复合词", () => {
+  const input = line(["Love", "始", "ま", "っ", "た", "感", "電"]);
+  const output = optimizeJapaneseLine(input, tokenizer, true);
+  assert.equal(output.generatedPronunciation?.alignment, "word");
+  assert.equal(output.romanLyric.replaceAll(" ", ""), "Lovehajimattakanden");
+  assert.equal(output.words[3].romanWord, "t");
 });

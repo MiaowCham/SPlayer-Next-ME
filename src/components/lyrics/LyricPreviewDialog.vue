@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { mergeCjkSyllables } from "@/utils/lyric/mergeCjkSyllables";
 import type { LyricLine, LyricMatchCandidate } from "@shared/types/lyrics";
 import type { Track } from "@shared/types/player";
 import type { LyricPreviewState } from "@shared/types/lyricPreview";
@@ -75,21 +76,27 @@ const lyricTime = computed(() =>
 );
 const previewPronunciation = ref(false);
 const previewSpacing = ref<"auto" | "original" | "spaces">("auto");
-const initialSpacing = computed(() =>
-  getLyricSpacing(settings.lyric, props.track, {
+const initialSpacing = computed(() => {
+  const resolved = getLyricSpacing(settings.lyric, props.track, {
     source: props.candidate.local ? "managed" : "online",
     versionId: props.candidate.id,
     format: props.candidate.format,
     provider: props.candidate.origin === "appleMusic" ? "appleMusic" : undefined,
-  }),
-);
+  });
+  return resolved === "auto" && props.lines.some((line) => line.generatedPronunciation)
+    ? "original"
+    : resolved;
+});
 const displayLines = computed(() => {
   const lyric = settings.lyric;
   const spacing = previewSpacing.value;
-  const lines =
+  const rawLines =
     spacing === "original"
       ? props.lines.map((line) => ({ ...line, preserveRomanizationSpacing: true }))
       : props.lines;
+  const lines = lyric.cjkSyllableMerge
+    ? mergeCjkSyllables(rawLines, lyric.cjkSyllableMatch, spacing === "spaces")
+    : rawLines;
   const pronounced = previewPronunciation.value
     ? promoteDefaultPronunciation(
         lines,
@@ -109,7 +116,6 @@ const displayLines = computed(() => {
     const showPairedSub =
       wordPronunciation &&
       (!promotedToPronunciation || original.words.length === line.words.length);
-    const subPosition: "top" | "bottom" = promotedToPronunciation ? "bottom" : "top";
     const wordItems =
       hasWords || showPairedSub
         ? line.words.map((word, wordIndex) => ({
@@ -130,7 +136,6 @@ const displayLines = computed(() => {
       text,
       spacing,
       showPairedSub,
-      subPosition,
       wordItems,
       translatedLyric: lyric.showTranslation ? line.translatedLyric : "",
       romanLyric: showPairedSub
@@ -527,7 +532,7 @@ onBeforeUnmount(closePreview);
         >
           <span
             v-if="line.wordItems.length"
-            class="inline-flex flex-wrap items-end gap-y-1"
+            class="inline-flex flex-wrap items-start gap-y-1"
             :class="line.isDuet ? 'justify-end' : 'justify-start'"
           >
             <span
@@ -535,21 +540,16 @@ onBeforeUnmount(closePreview);
               :key="wordIndex"
               class="inline-flex flex-col items-start"
               :class="
-                line.showPairedSub && line.spacing !== 'original' && word.subText ? 'mr-1.5' : ''
+                line.showPairedSub &&
+                line.spacing !== 'original' &&
+                word.subText &&
+                !/\s$/.test(word.text) &&
+                !/\s$/.test(word.subText) &&
+                !/^\s/.test(line.wordItems[wordIndex + 1]?.text ?? '')
+                  ? 'mr-1.5'
+                  : ''
               "
             >
-              <span
-                v-if="line.showPairedSub && line.subPosition === 'top' && word.subText"
-                class="whitespace-pre-wrap text-[11px] font-normal leading-tight transition-colors duration-75"
-                :data-sub-lit="isWordLit(index, word.startTime)"
-                :class="
-                  isWordLit(index, word.startTime)
-                    ? 'text-on-surface/85'
-                    : 'text-on-surface-variant/45'
-                "
-              >
-                {{ word.subText }}
-              </span>
               <span
                 class="whitespace-pre-wrap transition-colors duration-75"
                 :data-word-lit="isWordLit(index, word.startTime)"
@@ -564,8 +564,8 @@ onBeforeUnmount(closePreview);
                 {{ word.text }}
               </span>
               <span
-                v-if="line.showPairedSub && line.subPosition === 'bottom' && word.subText"
-                class="text-xs font-normal leading-tight transition-colors duration-75"
+                v-if="line.showPairedSub && word.subText"
+                class="whitespace-pre-wrap text-xs font-normal leading-tight transition-colors duration-75"
                 :data-sub-lit="isWordLit(index, word.startTime)"
                 :class="
                   isWordLit(index, word.startTime)

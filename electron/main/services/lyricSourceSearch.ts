@@ -1,3 +1,4 @@
+import { appleMusicLyricFormat } from "@shared/appleMusicLyrics";
 import type {
   LyricMatchCandidate,
   LyricSearchSong,
@@ -141,7 +142,7 @@ export const loadSourceVersion = async (
     result = { content: local.content, format: "ttml" };
   } else if (source.origin === "appleMusic") {
     const apple = await loadAppleMusicLyricVersion(song);
-    if (apple.lyric) result = { content: apple.lyric, format: "ttml" };
+    if (apple.lyric) result = { content: apple.lyric, format: appleMusicLyricFormat(apple.lyric) };
   } else if (platform) {
     if (platform === "qqmusic" && !/^\d+$/.test(song.id)) {
       const body = await callQQMusic("song_info", { mid: song.mid ?? song.id });

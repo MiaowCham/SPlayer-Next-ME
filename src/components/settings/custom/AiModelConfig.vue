@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DEEPSEEK_DEFAULTS, resolveModelFields } from "@shared/aiModel";
 import type { AiModelConfig, AiModelProtocol, AiModelSaveInput } from "@shared/types/ai";
 import { toast } from "@/composables/useToast";
 import IconLucideBot from "~icons/lucide/bot";
@@ -36,24 +37,43 @@ const pendingRemoveName = computed(
 
 const protocolOptions: { value: AiModelProtocol; label: string }[] = [
   { value: "openai-compatible", label: "OpenAI Compatible" },
+  { value: "deepseek", label: "DeepSeek" },
   { value: "anthropic", label: "Anthropic" },
 ];
 
 const protocolLabels: Record<AiModelProtocol, string> = {
   "openai-compatible": "OpenAI Compatible",
+  deepseek: "DeepSeek",
   anthropic: "Anthropic",
 };
 
+const canKeepKey = computed(() =>
+  models.value.some(
+    (item) =>
+      item.id === editingId.value && item.baseUrl === resolveModelFields(form.value).baseUrl,
+  ),
+);
+const isDeepSeek = computed(() => form.value.protocol === "deepseek");
+/** 避免切换协议后沿用上一服务的地址或模型 */
 const handleProtocolChange = (protocol: AiModelProtocol): void => {
-  const previousDefault =
-    form.value.protocol === "anthropic"
-      ? "https://api.anthropic.com/v1"
-      : "https://api.openai.com/v1";
-  form.value.protocol = protocol;
-  if (form.value.baseUrl === previousDefault) {
+  if (protocol === form.value.protocol) return;
+  const reset = isDeepSeek.value || protocol === "deepseek";
+  const oldDefault =
+    form.value.protocol === "anthropic" ? "https://api.anthropic.com/v1" : EMPTY_FORM.baseUrl;
+  if (reset || form.value.baseUrl === oldDefault)
     form.value.baseUrl =
-      protocol === "anthropic" ? "https://api.anthropic.com/v1" : "https://api.openai.com/v1";
+      protocol === "deepseek"
+        ? DEEPSEEK_DEFAULTS.baseUrl
+        : protocol === "anthropic"
+          ? "https://api.anthropic.com/v1"
+          : EMPTY_FORM.baseUrl;
+  if (reset) {
+    form.value.model = "";
+    form.value.apiKey = "";
+    if (form.value.name === DEEPSEEK_DEFAULTS.name) form.value.name = "";
   }
+  form.value.protocol = protocol;
+  formError.value = null;
 };
 
 const applyState = (state: Awaited<ReturnType<typeof window.api.aiModel.list>>): void => {
@@ -72,6 +92,7 @@ const load = async (): Promise<void> => {
   }
 };
 
+/** 打开新增模型表单 */
 const openAdd = (): void => {
   editingId.value = null;
   form.value = { ...EMPTY_FORM };
@@ -93,13 +114,15 @@ const openEdit = (model: AiModelConfig): void => {
   dialogOpen.value = true;
 };
 
+/** 按协议解析默认值后再校验 */
 const validate = (): string | null => {
-  if (!form.value.name.trim()) return t("settings.aiModel.errors.nameEmpty");
-  if (!/^https?:\/\//i.test(form.value.baseUrl.trim())) {
+  const { name, baseUrl, model } = resolveModelFields(form.value);
+  if (!name) return t("settings.aiModel.errors.nameEmpty");
+  if (!/^https?:\/\//i.test(baseUrl)) {
     return t("settings.aiModel.errors.urlInvalid");
   }
-  if (!form.value.model.trim()) return t("settings.aiModel.errors.modelEmpty");
-  if (!editingId.value && !form.value.apiKey?.trim()) {
+  if (!model) return t("settings.aiModel.errors.modelEmpty");
+  if (!canKeepKey.value && !form.value.apiKey?.trim()) {
     return t("settings.aiModel.errors.apiKeyEmpty");
   }
   return null;
@@ -169,7 +192,7 @@ onMounted(load);
           {{ t("settings.aiModel.hintDetail") }}
         </div>
       </div>
-      <SButton variant="secondary" size="small" @click="openAdd">
+      <SButton variant="secondary" size="small" @click="openAdd()">
         <template #icon><IconLucidePlus class="size-4" /></template>
         {{ t("settings.aiModel.add") }}
       </SButton>
@@ -258,12 +281,17 @@ onMounted(load);
           />
         </SFormItem>
         <SFormItem :label="t('settings.aiModel.name')">
-          <SInput v-model="form.name" :placeholder="t('settings.aiModel.namePlaceholder')" />
+          <SInput
+            v-model="form.name"
+            :placeholder="
+              isDeepSeek ? DEEPSEEK_DEFAULTS.name : t('settings.aiModel.namePlaceholder')
+            "
+          />
         </SFormItem>
         <SFormItem :label="t('settings.aiModel.baseUrl')">
           <SInput
             v-model="form.baseUrl"
-            placeholder="https://api.openai.com/v1"
+            :placeholder="isDeepSeek ? DEEPSEEK_DEFAULTS.baseUrl : EMPTY_FORM.baseUrl"
             spellcheck="false"
           />
         </SFormItem>
@@ -273,7 +301,7 @@ onMounted(load);
             type="password"
             autocomplete="new-password"
             :placeholder="
-              editingId
+              canKeepKey
                 ? t('settings.aiModel.apiKeySavedPlaceholder')
                 : t('settings.aiModel.apiKeyPlaceholder')
             "
@@ -282,7 +310,13 @@ onMounted(load);
         <SFormItem :label="t('settings.aiModel.model')">
           <SInput
             v-model="form.model"
-            :placeholder="form.protocol === 'anthropic' ? 'claude-sonnet-4-5' : 'gpt-5.6'"
+            :placeholder="
+              isDeepSeek
+                ? DEEPSEEK_DEFAULTS.model
+                : form.protocol === 'anthropic'
+                  ? 'claude-sonnet-4-5'
+                  : 'gpt-5.6'
+            "
             spellcheck="false"
           />
         </SFormItem>

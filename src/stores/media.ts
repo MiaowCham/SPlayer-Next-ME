@@ -1,3 +1,4 @@
+import { completeLyrics } from "@/services/lyric/completion";
 import type { MediaInfo, PlaybackContext, Track, TrackDetail } from "@shared/types/player";
 import type { LyricData, LyricFormat, LyricInput, LyricLine } from "@shared/types/lyrics";
 import { isPlatform } from "@shared/types/platform";
@@ -213,8 +214,7 @@ export const useMediaStore = defineStore("media", () => {
       useSettingsStore().lyric.chineseScriptPreference,
       useSettingsStore().lyric.hideChinesePronunciation,
       useSettingsStore().lyric.autoGenerateWordByWord,
-      useSettingsStore().lyric.llmTranslation,
-      useSettingsStore().lyric.pronunciationOptimization,
+      JSON.stringify(useSettingsStore().system?.lyric?.completion),
       useSettingsStore().locale,
     ],
     () => {
@@ -311,31 +311,72 @@ export const useMediaStore = defineStore("media", () => {
 
     const chineseScriptPreference = settings.lyric.chineseScriptPreference;
     const hidePronunciation = settings.lyric.hideChinesePronunciation;
-    lyricEnhancementPending.value = false;
-    if (hasContent && (hidePronunciation || chineseScriptPreference !== "default")) {
-      const displayLines = hidePronunciation
-        ? hideChinesePronunciation(nextLines)
-        : Promise.resolve(nextLines);
-      displayLines
-        .then((lines) =>
-          chineseScriptPreference === "default"
-            ? lines
-            : applyLyricCjkTransform(lines, chineseScriptPreference),
-        )
-        .then((transformed) => {
-          if (currentTransformToken !== transformToken) return;
-          parsedLyric.value = transformed;
-          lyricLoading.value = false;
-          syncToMain();
-        })
-        .catch((error) => {
-          if (currentTransformToken !== transformToken) return;
-          console.warn("[media] lyric display transform failed", error);
+    const config = settings.system?.lyric?.completion;
+    if (import.meta.env.DEV)
+      window.api.lyricEnhancement.trace?.("parsed", {
+        currentTransformToken,
+        versionId: source?.versionId,
+        format: source?.format,
+        hidePronunciation,
+        chineseScriptPreference,
+        translationEnabled: config?.translationEnabled,
+        pronunciationEnabled: config?.pronunciationEnabled,
+        lines: JSON.parse(JSON.stringify(nextLines)),
+      });
+    const shouldComplete =
+      hasContent && input && (config?.translationEnabled || config?.pronunciationEnabled);
+    const needsCjkPass =
+      chineseScriptPreference !== "default" ||
+      nextLines.some(
+        (line) =>
+          line.translatedLyric &&
+          line.language !== "ja" &&
+          line.language !== "ko" &&
+          /\p{Script=Han}/u.test(line.translatedLyric),
+      );
+    if (!hasContent || (!shouldComplete && !hidePronunciation && !needsCjkPass)) return;
+    /** 只处理显示副本，慢速补全不阻塞原文首次定位 */
+    const display = async (lines: LyricLine[]) => {
+      const filtered = hidePronunciation ? await hideChinesePronunciation(lines) : lines;
+      const transformed = await applyLyricCjkTransform(filtered, chineseScriptPreference);
+      if (currentTransformToken !== transformToken) return;
+      if (import.meta.env.DEV)
+        window.api.lyricEnhancement.trace?.("display", {
+          currentTransformToken,
+          versionId: source?.versionId,
+          lines: JSON.parse(JSON.stringify(transformed)),
+        });
+      parsedLyric.value = transformed;
+      lyricLoading.value = false;
+      syncToMain();
+    };
+    void (async () => {
+      try {
+        if (hidePronunciation || needsCjkPass) await display(nextLines);
+        if (!shouldComplete || !input || currentTransformToken !== transformToken) return;
+        lyricEnhancementPending.value = true;
+        const current = track.value;
+        const result = await completeLyrics(current, input, source?.versionId, nextLines, "auto");
+        if (currentTransformToken !== transformToken) {
+          if (import.meta.env.DEV)
+            window.api.lyricEnhancement.trace?.("stale", { currentTransformToken, transformToken });
+          return;
+        }
+        lyricEnhancementWarnings.value = result.warnings;
+        if (result.lines.some((l) => l.generatedTranslation || l.generatedPronunciation))
+          await display(result.lines);
+      } catch (error) {
+        if (currentTransformToken !== transformToken) return;
+        lyricEnhancementWarnings.value = [String(error)];
+        if (lyricLoading.value) {
           parsedLyric.value = nextLines;
           lyricLoading.value = false;
           syncToMain();
-        });
-    }
+        }
+      } finally {
+        if (currentTransformToken === transformToken) lyricEnhancementPending.value = false;
+      }
+    })();
   };
 
   useEventListener(window, "lyric-enhancement:changed", () => {

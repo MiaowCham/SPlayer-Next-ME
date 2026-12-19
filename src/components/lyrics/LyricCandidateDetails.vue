@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import type { LyricMatchCandidate } from "@shared/types/lyrics";
+import { completeLyrics } from "@/services/lyric/completion";
+import { toast } from "@/composables/useToast";
+import type { CompletionKind } from "@shared/lyricCompletion";
+import type { LyricLine, LyricMatchCandidate } from "@shared/types/lyrics";
 import type { Track } from "@shared/types/player";
 import type { DropdownMenuItem } from "@/components/ui/SDropdownMenu.vue";
 import { buildClipboardLyric } from "@/utils/lyric/clipboard";
@@ -38,7 +41,7 @@ const emit = defineEmits<{
 const { t, locale } = useI18n();
 const { copy: copyText } = useCopyText();
 const settings = useSettingsStore();
-const preview = computed(() => {
+const source = computed(() => {
   try {
     return {
       lines: parseLyric(props.candidate, props.candidate.format, locale.value),
@@ -48,8 +51,134 @@ const preview = computed(() => {
     return { lines: [], error: true };
   }
 });
+const completedLines = shallowRef<LyricLine[]>();
+const preview = computed(() => ({
+  lines: completedLines.value ?? source.value.lines,
+  error: source.value.error,
+}));
+const completionBusy = ref(false);
+let completionEpoch = 0;
+const generatedTranslation = computed(() =>
+  preview.value.lines.some((line) => line.generatedTranslation),
+);
+const generatedPronunciation = computed(() =>
+  preview.value.lines.some((line) => line.generatedPronunciation),
+);
+const hasTranslation = computed(
+  () =>
+    generatedTranslation.value || source.value.lines.some((line) => line.translatedLyric?.trim()),
+);
+const hasPronunciation = computed(
+  () =>
+    generatedPronunciation.value ||
+    source.value.lines.some(
+      (line) =>
+        line.romanLyric?.trim() ||
+        line.words.some((word) => word.romanWord?.trim() || word.ruby?.length),
+    ),
+);
+
+/**
+ * 仅展示当前候选的补全结果，始终以源歌词发起请求
+ * @param action - 读取、生成或删除补全
+ * @param kind - 手动操作的补全类型
+ */
+const updateCompletion = async (
+  action: "read" | "generate" | "delete" | "switch",
+  kind?: CompletionKind,
+): Promise<void> => {
+  const epoch = ++completionEpoch;
+  completionBusy.value = true;
+  try {
+    const result = await completeLyrics(
+      props.track,
+      props.candidate,
+      props.candidate.id,
+      source.value.lines,
+      action,
+      kind,
+    );
+    if (action !== "read" && !result.warnings.length)
+      window.dispatchEvent(new Event("lyric-enhancement:changed"));
+    if (epoch !== completionEpoch) return;
+    completedLines.value = result.lines;
+    if (action !== "read" && result.warnings.length) toast.warning(result.warnings.join("\n"));
+  } catch {
+    if (epoch === completionEpoch && action !== "read")
+      toast.error(t("settings.lyricEnhancement.failed"));
+  } finally {
+    if (epoch === completionEpoch) completionBusy.value = false;
+  }
+};
+
+watch(
+  [source, () => props.track, () => props.searchPreview],
+  () => {
+    completionEpoch++;
+    completedLines.value = undefined;
+    completionBusy.value = false;
+    if (!props.searchPreview && source.value.lines.length) void updateCompletion("read");
+  },
+  { immediate: true, flush: "sync" },
+);
+onScopeDispose(() => {
+  completionEpoch++;
+});
+
+useEventListener(window, "lyric-completion:edited", () => {
+  if (!props.searchPreview && source.value.lines.length) void updateCompletion("read");
+});
+
+const versionKey = computed(() => lyricVersionOffsetKey(props.track, props.candidate.id));
+const readingChoice = computed(
+  () => settings.lyric.lyricChineseReading?.[versionKey.value] ?? "auto",
+);
+const hasHan = computed(() =>
+  source.value.lines.some((l) => l.words.some((w) => /\p{Script=Han}/u.test(w.word))),
+);
+const completionMenu = computed<DropdownMenuItem[]>(() => {
+  const config = settings.system.lyric.completion;
+  return [
+    {
+      key: "generate:translation",
+      label: t(
+        hasTranslation.value
+          ? "lyricManager.rebuildTranslation"
+          : "lyricManager.completeTranslation",
+      ),
+      disabled: !config.translationEnabled,
+    },
+    {
+      key: "delete:translation",
+      label: t("lyricManager.deleteTranslation"),
+      show: generatedTranslation.value,
+    },
+    {
+      key: "generate:pronunciation",
+      separator: true,
+      label: t(
+        hasPronunciation.value
+          ? "lyricManager.rebuildPronunciation"
+          : "lyricManager.completePronunciation",
+      ),
+      disabled: !config.pronunciationEnabled,
+    },
+    {
+      key: "delete:pronunciation",
+      label: t("lyricManager.deletePronunciation"),
+      show: generatedPronunciation.value,
+    },
+    ...(["auto", "pinyin", "jyutping"] as const).map((choice) => ({
+      key: "reading:" + choice,
+      show: hasHan.value,
+      separator: choice === "auto",
+      label: t("lyricManager.chineseReading." + choice),
+      icon: readingChoice.value === choice ? IconLucideCheck : undefined,
+    })),
+  ];
+});
 const hasWords = computed(() => preview.value.lines.some((line) => line.words.length > 1));
-const featureTags = computed(() => lyricFeatureTags(props.candidate, preview.value.lines));
+const featureTags = computed(() => lyricFeatureTags(props.candidate, source.value.lines));
 const effectOpen = ref(false);
 const copyOpen = ref(false);
 const versionOffset = ref<number | null>(null);
@@ -83,7 +212,6 @@ const searchMenuItems = computed<DropdownMenuItem[]>(() => [
   { key: "id", label: t("lyricManager.importVersionId") },
 ]);
 
-const versionKey = computed(() => lyricVersionOffsetKey(props.track, props.candidate.id));
 const currentSpacing = computed<"auto" | "original" | "spaces">(
   () => settings.lyric.lyricVersionSpacing[versionKey.value] ?? "auto",
 );
@@ -93,9 +221,15 @@ const actionMenuItems = computed<DropdownMenuItem[]>(() => [
   { key: "edit", label: t("lyricManager.optimize") },
   { key: "source", label: t("lyricManager.openSource"), show: !!props.sourceUrl },
   {
+    key: "completion",
+    separator: true,
+    label: t("settings.section.lyricCompletion"),
+    disabled: props.loading || completionBusy.value || !source.value.lines.length,
+    children: completionMenu.value,
+  },
+  {
     key: "spacing",
     label: t("settings.lyricVersionSpacing.label"),
-    separator: true,
     show: !!props.candidate.content,
     children: [
       {
@@ -144,6 +278,34 @@ const onSearchMenuSelect = (key: string): void => {
  * @param key - 操作键名
  */
 const onActionMenuSelect = (key: string): void => {
+  if (
+    key === "generate:translation" ||
+    key === "generate:pronunciation" ||
+    key === "delete:translation" ||
+    key === "delete:pronunciation"
+  ) {
+    if (!completionBusy.value)
+      void updateCompletion(
+        key.startsWith("delete:") ? "delete" : "generate",
+        key.endsWith(":translation") ? "translation" : "pronunciation",
+      );
+    return;
+  }
+  if (key === "reading:auto" || key === "reading:pinyin" || key === "reading:jyutping") {
+    const choice = key.slice(8);
+    if (choice === readingChoice.value) return;
+    const preferences = (settings.lyric.lyricChineseReading ??= {});
+    if (choice === "pinyin" || choice === "jyutping") preferences[versionKey.value] = choice;
+    else delete preferences[versionKey.value];
+    const config = settings.system.lyric.completion;
+    const rebuild =
+      generatedPronunciation.value &&
+      config.pronunciationEnabled &&
+      config.pronunciationMode === "dictionary";
+    void updateCompletion(rebuild ? "switch" : "read", "pronunciation");
+    if (!rebuild) window.dispatchEvent(new Event("lyric-enhancement:changed"));
+    return;
+  }
   if (key === "refetch") emit("refetch");
   else if (key === "edit") emit("edit");
   else if (key === "source") emit("source");
@@ -203,6 +365,12 @@ watch(
         <STag v-if="lrcnVersion" size="small">v{{ lrcnVersion }}</STag>
         <STag size="small">
           {{ t(hasWords ? "lyricManager.wordTiming" : "lyricManager.lineTiming") }}
+        </STag>
+        <STag v-if="generatedTranslation" type="primary" size="small">
+          {{ t("lyricManager.completeTranslation") }}
+        </STag>
+        <STag v-if="generatedPronunciation" type="primary" size="small">
+          {{ t("lyricManager.completePronunciation") }}
         </STag>
         <STag v-for="tag in featureTags" :key="tag" type="primary" size="small">
           {{ t("lyricManager." + tag) }}

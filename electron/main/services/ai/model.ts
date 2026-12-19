@@ -1,3 +1,4 @@
+import { resolveModelFields } from "@shared/aiModel";
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -72,14 +73,17 @@ const toPublicState = (state: PersistedAiModelState): AiModelState => ({
   })),
 });
 
+/** 保存前解析协议默认值并校验模型配置 */
 const normalizeInput = (input: AiModelSaveInput): Omit<AiModelSaveInput, "id" | "apiKey"> => {
-  const name = input.name?.trim();
-  const baseUrl = input.baseUrl?.trim().replace(/\/+$/, "");
-  const model = input.model?.trim();
+  const { name, baseUrl, model } = resolveModelFields(input);
   if (!name || !model || !/^https?:\/\//i.test(baseUrl)) {
     throw new Error("请填写有效的模型名称、API 地址和模型 ID");
   }
-  if (input.protocol !== "openai-compatible" && input.protocol !== "anthropic") {
+  if (
+    input.protocol !== "openai-compatible" &&
+    input.protocol !== "anthropic" &&
+    input.protocol !== "deepseek"
+  ) {
     throw new Error("不支持的 AI 模型协议");
   }
   return { name, protocol: input.protocol, baseUrl, model };
@@ -126,7 +130,9 @@ export const saveAiModel = async (input: AiModelSaveInput): Promise<AiModelState
 
   const encryptedApiKey = input.apiKey?.trim()
     ? await encryptApiKey(input.apiKey.trim())
-    : (existing?.encryptedApiKey ?? "");
+    : existing?.baseUrl === normalized.baseUrl
+      ? existing.encryptedApiKey
+      : "";
   if (!encryptedApiKey) throw new Error("请填写 API Key");
 
   const saved: PersistedAiModel = {

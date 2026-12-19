@@ -378,7 +378,7 @@ export const installNextTrackPreloadWatchers = (): void => {
       settings.system.lyric.appleMusicStorefront,
       settings.system.lyric.appleMusicMatchLevel,
       settings.system.lyric.appleMusicSearchRegions,
-      settings.system.lyric.appleMusicTranslationLanguage,
+      settings.system.lyric.appleMusicTranslationLanguage || settings.locale,
       settings.system.lyric.appleMusicTranslationScript,
       settings.system.localLyric.enableLocalLyricOverride,
       settings.system.localLyric.repoDirs.join(","),

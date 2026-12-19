@@ -593,6 +593,12 @@ defineExpose({
   white-space: pre-line;
 }
 
+/* 强调词的字符留白会覆盖逐字副行间距，导致同一行的主文字相差 0.2 个副行字号 */
+:deep(.amll-lyric-player [data-amll-role="main"] span.FmKaba_romanWord) {
+  padding: 0 !important;
+  margin: 0.2em 0 0 !important;
+}
+
 .amll-lyrics-container.is-visible {
   opacity: 1;
 }
