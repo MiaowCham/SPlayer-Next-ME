@@ -313,7 +313,7 @@ export const useMediaStore = defineStore("media", () => {
     const hidePronunciation = settings.lyric.hideChinesePronunciation;
     const config = settings.system?.lyric?.completion;
     if (import.meta.env.DEV)
-      window.api.lyricEnhancement.trace?.("parsed", {
+      window.api?.lyricEnhancement?.trace?.("parsed", {
         currentTransformToken,
         versionId: source?.versionId,
         format: source?.format,

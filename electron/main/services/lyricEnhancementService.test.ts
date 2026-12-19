@@ -91,7 +91,11 @@ test("Anthropic 发音请求保留英文并按原片段输出", async (t) => {
       assert.equal(headers["anthropic-version"], "2023-06-01");
       const prompt = JSON.parse(options!.body as string).messages[0].content as string;
       assert.ok(prompt.includes("lexical words"));
-      assert.ok(!prompt.includes("Hello there"));
+      const data = JSON.parse(prompt.split("\nData: ")[1]) as Array<{ id: number }>;
+      assert.deepEqual(
+        data.map((item) => item.id),
+        [0],
+      );
       return new Response(
         JSON.stringify({
           content: [

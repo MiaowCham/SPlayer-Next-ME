@@ -58,8 +58,7 @@ describe("单窗口启动过渡", () => {
     await flushPromises();
     expect(animate).not.toHaveBeenCalled();
     finishEntrance();
-    await flushPromises();
-    expect(animate).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(animate).toHaveBeenCalledOnce());
     expect(document.getElementById("app")!.hasAttribute("inert")).toBe(true);
     expect(application.startApplication).not.toHaveBeenCalled();
     finishFade();
@@ -77,8 +76,7 @@ describe("单窗口启动过渡", () => {
     await flushPromises();
     expect(animate).not.toHaveBeenCalled();
     finishMount();
-    await flushPromises();
-    expect(animate).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(animate).toHaveBeenCalledOnce());
     finishFade();
     await flushPromises();
   });
