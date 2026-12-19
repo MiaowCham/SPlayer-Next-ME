@@ -347,6 +347,14 @@ const api = {
     removeScanDir: (dir: string) => ipcRenderer.invoke("library:removeScanDir", dir),
     // 获取已配置的扫描目录
     getScanDirs: () => ipcRenderer.invoke("library:getScanDirs"),
+    /** 获取屏蔽目录 */
+    getBlockedDirs: () => ipcRenderer.invoke("library:getBlockedDirs"),
+    /** 屏蔽扫描目录或其子目录 */
+    blockDir: (dir: string) => ipcRenderer.invoke("library:blockDir", dir),
+    /** 恢复目录参与扫描 */
+    unblockDir: (dir: string) => ipcRenderer.invoke("library:unblockDir", dir),
+    /** 在文件管理器中打开目录 */
+    openDir: (dir: string) => ipcRenderer.invoke("library:openDir", dir),
     // 删除曲目文件并从数据库移除
     deleteTracks: (paths: string[]) => ipcRenderer.invoke("library:deleteTracks", paths),
     // 读取本地文件的可编辑标签
@@ -558,11 +566,25 @@ const api = {
       subscribe<CloudUploadProgress>("cloud:upload-progress", callback),
   },
   lyricEnhancement: {
+    testTarget: (provider: string, target: string, draftKey?: string) =>
+      ipcRenderer.invoke("lyricEnhancement:testTarget", provider, target, draftKey),
+    ...(import.meta.env.DEV
+      ? {
+          trace: (stage: string, data: unknown) =>
+            ipcRenderer.send("lyricEnhancement:trace", stage, data),
+        }
+      : {}),
     enhance: (request: LyricEnhancementRequest) =>
       ipcRenderer.invoke("lyricEnhancement:enhance", request),
     dictionaryStatus: () => ipcRenderer.invoke("lyricEnhancement:dictionaryStatus"),
-    downloadDictionary: () => ipcRenderer.invoke("lyricEnhancement:downloadDictionary"),
-    removeDictionary: () => ipcRenderer.invoke("lyricEnhancement:removeDictionary"),
+    downloadDictionary: (id: string) =>
+      ipcRenderer.invoke("lyricEnhancement:downloadDictionary", id),
+    cancelDictionaryDownload: () => ipcRenderer.invoke("lyricEnhancement:cancelDictionaryDownload"),
+    removeDictionary: (id: string) => ipcRenderer.invoke("lyricEnhancement:removeDictionary", id),
+    onDictionaryStatus: (callback: (status: unknown) => void) => {
+      ipcRenderer.removeAllListeners("lyricEnhancement:dictionaryStatus");
+      return subscribe("lyricEnhancement:dictionaryStatus", callback);
+    },
     clearCache: () => ipcRenderer.invoke("lyricEnhancement:clearCache"),
   },
   lyricPreview: {
@@ -793,8 +815,8 @@ const api = {
   },
   motionCover: {
     // 解析曲目的动态封面
-    resolve: (track: unknown, source: string): Promise<string | null> =>
-      ipcRenderer.invoke("motionCover:resolve", track, source),
+    resolve: (track: unknown, source: string, preview?: boolean): Promise<string | null> =>
+      ipcRenderer.invoke("motionCover:resolve", track, source, preview),
   },
   theme: {
     // 弹出文件选择框

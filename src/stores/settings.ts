@@ -157,7 +157,7 @@ export const useSettingsStore = defineStore(
       autoCenterCover: true,
       showPlaybackSource: false,
       followCoverColor: true,
-      motionCoverSource: "off",
+      motionCover: true,
       autoImmersive: true,
       outputDevice: null,
       pauseOnDeviceSwitch: false,
@@ -227,8 +227,11 @@ export const useSettingsStore = defineStore(
       showRomanization: true,
       showOriginal: true,
       hideChinesePronunciation: false,
+      cjkSyllableMerge: false,
+      cjkSyllableMatch: 70,
       forceSyllableSpacing: false,
       preserveAppleSyllableSpacing: true,
+      lyricChineseReading: {},
       lyricVersionSpacing: {},
       independentWordRomanizationProgress: false,
       normalizeNonStandardHan: true,
@@ -566,7 +569,17 @@ export const useSettingsStore = defineStore(
         }
         delete player.searchPlayBehavior;
         delete player.songListPlayBehavior;
-        const legacyPlayer = player as PlayerSettings & { coverLayout?: string };
+        const legacyPlayer = player as PlayerSettings & {
+          coverLayout?: string;
+          motionCoverSource?: unknown;
+        };
+        if (typeof legacyPlayer.motionCoverSource === "string") {
+          player.motionCover = legacyPlayer.motionCoverSource !== "off";
+          delete legacyPlayer.motionCoverSource;
+        }
+        if (typeof player.motionCover !== "boolean") {
+          player.motionCover = true;
+        }
         if (legacyPlayer.coverLayout) {
           const layoutMap: Record<string, PlayerLayout> = {
             default: "classic",
@@ -620,6 +633,10 @@ export const useSettingsStore = defineStore(
         if (typeof lyric.forceLinePronunciationAsMain !== "boolean") {
           lyric.forceLinePronunciationAsMain = false;
         }
+        if (typeof lyric.cjkSyllableMerge !== "boolean") lyric.cjkSyllableMerge = false;
+        lyric.cjkSyllableMatch = Number.isFinite(lyric.cjkSyllableMatch)
+          ? Math.max(50, Math.min(80, Math.round(lyric.cjkSyllableMatch)))
+          : 70;
         if (typeof lyric.hideChinesePronunciation !== "boolean") {
           lyric.hideChinesePronunciation = false;
         }

@@ -5,6 +5,14 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: "AlimamaFangYuanTi";
+  src: url("/fonts/alimama-fangyuanti-vf.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /**
  * 默认字体栈
  */

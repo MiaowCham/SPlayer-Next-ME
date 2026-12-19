@@ -26,6 +26,14 @@ const resolvePortableMode = (): boolean => {
 /** 当前是否以便携模式运行 */
 export const isPortableMode = resolvePortableMode();
 
+// 沿用旧版配置、登录态和本地曲库，便携版仍使用独立目录
+if (!isPortableMode && path.basename(app.getPath("userData")) === "SPlayer-Next-ME") {
+  const previous = path.join(app.getPath("appData"), "SPlayer-Next");
+  if (!existsSync(previous)) mkdirSync(previous, { recursive: true });
+  app.setPath("userData", previous);
+  app.setPath("sessionData", previous);
+}
+
 /**
  * 统一数据根目录
  *

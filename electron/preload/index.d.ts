@@ -93,7 +93,11 @@ declare global {
       comments: CommentsApi;
       download: DownloadApi;
       motionCover: {
-        resolve: (track: Track, source: MotionCoverSource) => Promise<string | null>;
+        resolve: (
+          track: Track,
+          source: MotionCoverSource,
+          preview?: boolean,
+        ) => Promise<string | null>;
       };
       theme: {
         pickBackgroundImage: () => Promise<string | null>;

@@ -16,5 +16,19 @@ withDefaults(defineProps<{ size?: number }>(), { size: 30 });
       class="fill-primary"
       d="M511.764091 386.457428a186.935156 186.935156 0 1 0 186.935156 186.48901A186.935156 186.935156 0 0 0 511.764091 386.457428z m0 264.564552a71.383353 71.383353 0 1 1 71.383353-71.383353 71.383353 71.383353 0 0 1-71.383353 71.383353z"
     />
+    <rect x="564" y="656" width="444" height="308" rx="68" class="fill-primary" />
+    <text
+      x="790"
+      y="812"
+      text-anchor="middle"
+      dominant-baseline="central"
+      class="fill-on-primary"
+      font-family="'AlimamaFangYuanTi', sans-serif"
+      font-weight="400"
+      font-size="200"
+      letter-spacing="4"
+    >
+      ME
+    </text>
   </svg>
 </template>

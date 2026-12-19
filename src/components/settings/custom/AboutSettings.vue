@@ -1,18 +1,10 @@
 <script setup lang="ts">
-import { getContributors, type Contributor } from "@/apis/github";
+import { getContributors, readContributors, type Contributor } from "@/apis/github";
 import { useCopyText } from "@/composables/useCopyText";
 import { updateSection } from "@/settings/sections/update";
 import { useUpdateStore } from "@/stores/update";
 import { openExternal } from "@/utils/url";
-import {
-  APP_VERSION,
-  REPO_URL,
-  REPO_NAME,
-  HOMEPAGE_URL,
-  IS_APPX,
-  COMMIT_HASH,
-  COMMIT_DATE,
-} from "@/utils/config";
+import { APP_VERSION, REPO_URL, IS_APPX, COMMIT_HASH, COMMIT_DATE } from "@/utils/config";
 import IconLucideGithub from "~icons/lucide/github";
 import IconLucideRss from "~icons/lucide/rss";
 import IconLucideArrowUpRight from "~icons/lucide/arrow-up-right";
@@ -58,7 +50,7 @@ const envItems = computed<EnvItem[]>(() => [
   {
     label: t("settings.about.commit"),
     value: COMMIT_HASH,
-    url: `https://github.com/MiaowCham/SPlayer-Next/commit/${COMMIT_HASH}`,
+    url: `https://github.com/MiaowCham/SPlayer-Next-ME/commit/${COMMIT_HASH}`,
   },
   {
     label: t("settings.about.date"),
@@ -116,6 +108,26 @@ const dependencies: Dependency[] = [
     descriptionKey: "settings.about.pinyin",
   },
   {
+    name: "to-jyutping",
+    url: "https://github.com/CanCLID/to-jyutping",
+    descriptionKey: "settings.about.jyutping",
+  },
+  {
+    name: "Alimama FangYuanTi VF",
+    url: "https://fontx.cn/fonts/871/alimama-fangyuanti-vf",
+    descriptionKey: "settings.about.alimamaFont",
+  },
+  {
+    name: "ko-romanization",
+    url: "https://github.com/MiaowCham/SPlayer-Next-ME/blob/main/resources/lyric-dictionaries/ko-romanization-v1.json",
+    descriptionKey: "settings.about.koreanDict",
+  },
+  {
+    name: "ru-latin",
+    url: "https://github.com/MiaowCham/SPlayer-Next-ME/blob/main/resources/lyric-dictionaries/ru-latin-v1.json",
+    descriptionKey: "settings.about.russianDict",
+  },
+  {
     name: "kuromoji.js",
     url: "https://github.com/takuyaa/kuromoji.js",
     descriptionKey: "settings.about.kuromoji",
@@ -132,15 +144,30 @@ const dependencies: Dependency[] = [
   },
 ];
 
+const showAllDependencies = ref(false);
+/** 特别致谢折叠时仅展示第一栏（3 项） */
+const visibleDependencies = computed(() =>
+  showAllDependencies.value ? dependencies : dependencies.slice(0, 3),
+);
+const hasMoreDependencies = computed(() => dependencies.length > 3);
+
 /** 社区与资讯入口 */
 const community = computed(() => [
-  { name: REPO_NAME, url: REPO_URL, icon: IconLucideGithub },
   {
-    name: t("settings.about.forkRepo"),
-    url: "https://github.com/MiaowCham/SPlayer-Next",
+    name: "SPlayer-Next-ME",
+    url: REPO_URL,
     icon: IconLucideGithub,
   },
-  { name: t("settings.about.officialSite"), url: HOMEPAGE_URL, icon: IconLucideRss },
+  {
+    name: t("settings.about.upstreamRepo"),
+    url: "https://github.com/SPlayer-Dev/SPlayer-Next",
+    icon: IconLucideGithub,
+  },
+  {
+    name: t("settings.about.officialSite"),
+    url: "https://splayer-next-me.miaowcham.com",
+    icon: IconLucideRss,
+  },
 ]);
 
 // 随包提供贡献者快照，首屏不依赖 GitHub API 和头像服务
@@ -194,26 +221,59 @@ const showAllDevelopers = ref(false);
 
 /** 默认仅展示前 6 位，其余折叠 */
 const visibleDevelopers = computed(() => {
-  return showAllDevelopers.value ? developers.value : developers.value.slice(0, 5);
+  return showAllDevelopers.value ? developers.value : developers.value.slice(0, 6);
 });
-const hasMoreDevelopers = computed(() => developers.value.length > 5);
+const hasMoreDevelopers = computed(() => developers.value.length > 6);
 
-onMounted(async () => {
-  try {
-    const contributors = await getContributors();
-    const known = new Set(developers.value.map((dev) => dev.login.toLowerCase()));
-    known.add("miaowcham");
-    const additions = contributors.filter((dev) => {
-      const key = dev.login.toLowerCase();
-      if (!dev.htmlUrl || known.has(key)) return false;
-      known.add(key);
-      return true;
-    });
-    if (additions.length) developers.value = [...developers.value, ...additions];
-  } catch (error) {
-    console.error("获取贡献者失败:", error);
+const pinnedFork = ["MiaowCham", "zhr166"].map((login) => ({
+  login,
+  htmlUrl: "https://github.com/" + login,
+  avatar: "./images/developers/" + login + (login === "zhr166" ? ".jpg" : ".png"),
+}));
+const forkContributors = shallowRef<Contributor[]>(pinnedFork);
+const localDevelopers = developers.value;
+const upstreamRepo = "SPlayer-Dev/SPlayer-Next";
+const forkRepo = "MiaowCham/SPlayer-Next-ME";
+
+/** 按账号合并两个仓库的快照，保留本地署名和内置头像 */
+function mergeContributors(upstream: Contributor[], fork: Contributor[]) {
+  const known = new Map(localDevelopers.map((dev) => [dev.login.toLowerCase(), dev]));
+  const contributors = new Map(pinnedFork.map((dev) => [dev.login.toLowerCase(), dev]));
+  for (const dev of upstream) {
+    const key = dev.login.toLowerCase();
+    if (!contributors.has(key) && !known.has(key)) known.set(key, dev);
   }
-});
+  for (const dev of fork) {
+    const key = dev.login.toLowerCase();
+    const local = contributors.get(key);
+    if (local) contributors.set(key, { ...dev, avatar: local.avatar });
+    else if (!known.has(key)) contributors.set(key, dev);
+  }
+  developers.value = [...known.values()];
+  forkContributors.value = [...contributors.values()];
+}
+
+/** 首屏使用缓存，过期后各仓库独立刷新，离线保留最后一次成功结果 */
+async function syncContributors() {
+  const upstream = readContributors(upstreamRepo);
+  const fork = readContributors(forkRepo);
+  mergeContributors(upstream.list, fork.list);
+  await Promise.all(
+    ([upstreamRepo, forkRepo] as const).map(async (repo) => {
+      const snapshot = repo === upstreamRepo ? upstream : fork;
+      if (Date.now() - snapshot.time < 24 * 60 * 60 * 1000) return;
+      try {
+        snapshot.list = await getContributors(repo);
+        snapshot.time = Date.now();
+        mergeContributors(upstream.list, fork.list);
+        localStorage.setItem("contributors:" + repo, JSON.stringify(snapshot));
+      } catch {
+        /* 请求或存储不可用时保留现有名单 */
+      }
+    }),
+  );
+}
+onMounted(syncContributors);
 </script>
 
 <template>
@@ -236,10 +296,13 @@ onMounted(async () => {
       >
         <SLogo :size="34" />
         <div class="flex items-center gap-2 mr-auto">
-          <div class="flex flex-col">
-            <span class="text-lg font-logo text-on-surface">{{ REPO_NAME }}</span>
-            <span class="text-xs text-on-surface-variant">MiaowCham Fork Edition</span>
-          </div>
+          <span class="text-lg font-logo text-on-surface">SPlayer-Next</span>
+          <span
+            class="text-lg text-primary"
+            style="font-family: &quot;AlimamaFangYuanTi&quot;, sans-serif; font-weight: 700"
+          >
+            ME
+          </span>
           <STag type="primary" size="small" round>v{{ APP_VERSION }}</STag>
           <STag v-if="IS_APPX" type="primary" size="small" round>
             {{ t("settings.storeVersion") }}
@@ -286,7 +349,7 @@ onMounted(async () => {
       </h3>
       <div class="animate-slide-in-item grid grid-cols-3 gap-2.5" :style="itemStyle(6)">
         <SCard
-          v-for="dep in dependencies"
+          v-for="dep in visibleDependencies"
           :key="dep.name"
           variant="settings"
           hoverable
@@ -305,6 +368,24 @@ onMounted(async () => {
           </div>
         </SCard>
       </div>
+      <SButton
+        v-if="hasMoreDependencies"
+        variant="text"
+        size="small"
+        class="animate-slide-in-item mt-3"
+        :style="itemStyle(6)"
+        @click="showAllDependencies = !showAllDependencies"
+      >
+        {{
+          showAllDependencies ? t("settings.about.collapse") : t("settings.about.showMoreThanks")
+        }}
+        <template #icon>
+          <IconLucideChevronDown
+            class="transition-transform"
+            :class="showAllDependencies && 'rotate-180'"
+          />
+        </template>
+      </SButton>
     </section>
 
     <!-- 开发人员 -->
@@ -314,26 +395,42 @@ onMounted(async () => {
         :style="itemStyle(7)"
       >
         <span class="w-0.75 h-4 rounded-full bg-primary" />
+        {{ t("settings.section.forkContributors") }}
+      </h3>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <SCard
+          v-for="dev in forkContributors"
+          :key="dev.login"
+          variant="settings"
+          hoverable
+          :bordered="false"
+          size="small"
+          class="flex items-center gap-2.5"
+          @click="openExternal(dev.htmlUrl)"
+        >
+          <SImg
+            :src="dev.avatar"
+            fallback="./images/avatar.jpg"
+            class="size-9 rounded-full shrink-0"
+          />
+          <div class="min-w-0">
+            <div class="text-sm font-medium text-on-surface truncate">{{ dev.login }}</div>
+            <div class="text-xs text-on-surface-variant/60 truncate">
+              {{ dev.login.toLowerCase() === "miaowcham" ? "Fork Author" : "Contributor" }}
+            </div>
+          </div>
+        </SCard>
+      </div>
+    </section>
+    <section>
+      <h3 class="flex items-center gap-2 text-lg font-semibold text-on-surface mb-3 px-1">
+        <span class="w-0.75 h-4 rounded-full bg-primary" />
         {{ t("settings.section.developers") }}
       </h3>
       <div
         class="animate-slide-in-item grid grid-cols-2 sm:grid-cols-3 gap-2.5"
         :style="itemStyle(8)"
       >
-        <SCard
-          variant="settings"
-          hoverable
-          :bordered="false"
-          size="small"
-          class="flex items-center gap-2.5"
-          @click="openExternal('https://github.com/MiaowCham')"
-        >
-          <SImg src="./images/developers/MiaowCham.png" class="size-9 rounded-full shrink-0" />
-          <div class="min-w-0">
-            <div class="text-sm font-medium text-on-surface truncate">MiaowCham</div>
-            <div class="text-xs text-on-surface-variant/60 truncate">Fork Author</div>
-          </div>
-        </SCard>
         <SCard
           v-for="dev in visibleDevelopers"
           :key="dev.login"

@@ -18,8 +18,8 @@
     "finish": "Finish",
     "footer": "You can adjust anything skipped here anytime in Settings",
     "welcome": {
-      "title": "Welcome to SPlayer-Next",
-      "subtitle": "MiaowCham Fork Edition · A few quick steps and you're ready to listen",
+      "title": "Welcome to SPlayer Next ME",
+      "subtitle": "A few quick steps and you're ready to listen",
       "start": "Get Started",
       "features": {
         "local": {
@@ -49,7 +49,7 @@
     },
     "library": {
       "title": "Local Music Library",
-      "subtitle": "Add folders to scan and SPlayer-Next will index them automatically. You can add more later."
+      "subtitle": "Add folders to scan and SPlayer Next ME will index them automatically. You can add more later."
     },
     "streaming": {
       "title": "Streaming Servers",
@@ -71,7 +71,7 @@
     },
     "hotkeys": {
       "title": "Keyboard Shortcuts",
-      "subtitle": "SPlayer-Next ships with complete playback shortcuts you can use whenever you need them.",
+      "subtitle": "SPlayer Next ME ships with complete playback shortcuts you can use whenever you need them.",
       "tips": {
         "global": {
           "title": "Global shortcuts",
@@ -603,6 +603,14 @@
     }
   },
   "lyricManager": {
+    "completionSaved": "Completions saved. Source files are unchanged.",
+    "completionEmpty": "Generate a completion from the version menu first.",
+    "completeTranslation": "Complete translation",
+    "rebuildTranslation": "Regenerate translation",
+    "deleteTranslation": "Delete generated translation",
+    "completePronunciation": "Complete pronunciation",
+    "rebuildPronunciation": "Regenerate pronunciation",
+    "deletePronunciation": "Delete generated pronunciation",
     "legacyTitle": "Convert legacy LRCN lyrics",
     "legacyNone": "No legacy LRCN lyrics found",
     "legacyFailures": "LRCN conversion failures",
@@ -834,6 +842,11 @@
       "titleMatch": "Title match",
       "artistMatch": "Artist match",
       "durationClose": "Duration close"
+    },
+    "chineseReading": {
+      "auto": "Chinese · Detect automatically",
+      "pinyin": "Mandarin Pinyin",
+      "jyutping": "Cantonese Jyutping"
     }
   },
   "song": {
@@ -1120,6 +1133,7 @@
       "network": "Network & Proxy",
       "aboutApp": "About",
       "specialThanks": "Special Thanks",
+      "forkContributors": "Fork contributors",
       "developers": "Developers",
       "community": "Community",
       "update": "Update",
@@ -1130,6 +1144,7 @@
       "audioSource": "Audio Source",
       "scrobble": "Scrobble",
       "lyricManagement": "Lyric Management",
+      "lyricCompletion": "Lyric optimization",
       "lyricContent": "Lyric Content",
       "lyricTTML": "TTML Lyrics",
       "lyricExclude": "Metadata Stripping",
@@ -1189,11 +1204,17 @@
       "openLogs": "Open Logs",
       "originalAuthor": "Original Author",
       "pinyin": "Chinese pronunciation detection",
+      "jyutping": "Cantonese Jyutping dictionary",
+      "alimamaFont": "ME emblem font (SIL OFL)",
+      "koreanDict": "Korean pronunciation dictionary (AGPL-3.0)",
+      "russianDict": "Russian Latin transliteration dictionary (AGPL-3.0)",
       "kuromoji": "Japanese tokenization",
       "wana": "Kana conversion",
       "forkRepo": "Fork repository",
+      "upstreamRepo": "Upstream Project",
       "officialSite": "Official Site",
       "showMore": "More Contributors",
+      "showMoreThanks": "More acknowledgements",
       "collapse": "Collapse",
       "commit": "Commit",
       "date": "Date",
@@ -1374,6 +1395,75 @@
       "label": "Reverse Spectrum",
       "description": "When enabled, the frequency of the bars decreases from the center toward the sides; otherwise it increases."
     },
+    "completionTranslationEnabled": {
+      "label": "Enable translation completion",
+      "description": "Fill missing translations. Online services receive lyrics.",
+      "heading": "Translation completion"
+    },
+    "completionTranslationAuto": {
+      "label": "Translate automatically",
+      "description": "Request translations during playback. Charges may apply."
+    },
+    "completionProvider": {
+      "label": "Translation service",
+      "description": "Public endpoints may be rate limited or unavailable.",
+      "llm": "LLM",
+      "google": "Google (public)",
+      "baidu": "Baidu (own key)",
+      "deeplPublic": "DeepL (public)",
+      "deepl": "DeepL (own key)"
+    },
+    "completionTarget": {
+      "label": "Translation language",
+      "description": "Leave blank to follow the interface language. Google and DeepL test custom codes automatically.",
+      "test": "Test",
+      "checking": "Testing…",
+      "ok": "Test passed",
+      "invalid": "Unsupported language code",
+      "auth": "Check your API key",
+      "network": "Network unavailable",
+      "quota": "Service limit reached",
+      "failed": "Test failed. Try again later.",
+      "llm": "Leave blank to follow the interface language or describe the target language.",
+      "baidu": "Leave blank to follow the interface language or enter a Baidu language code.",
+      "auto": "Automatic ({locale})"
+    },
+    "completionBaiduAppId": {
+      "label": "Baidu APP ID",
+      "description": "Enter your Baidu Translation app ID."
+    },
+    "completionBaiduKey": {
+      "label": "Baidu secret key",
+      "description": "Enter the secret key for this app ID."
+    },
+    "completionDeeplKey": {
+      "label": "DeepL API key",
+      "description": "Use your own DeepL API quota."
+    },
+    "completionPronunciationEnabled": {
+      "label": "Enable pronunciation completion",
+      "description": "Add missing pronunciation guides to lyrics.",
+      "heading": "Pronunciation completion"
+    },
+    "completionPronunciationAuto": {
+      "label": "Annotate automatically",
+      "description": "Add pronunciation during playback. Model usage may incur charges."
+    },
+    "completionPronunciationMode": {
+      "label": "Pronunciation source",
+      "description": "LLM modes send lyrics to the model provider.",
+      "llm": "LLM",
+      "dictionary": "Local dictionary",
+      "hybrid": "Local dictionary + LLM"
+    },
+    "completionModels": {
+      "label": "Configure AI models",
+      "description": "Translation and pronunciation share the AI model settings."
+    },
+    "completionWarning": {
+      "title": "Enable this early experiment?",
+      "content": "Results may be inaccurate. Online services receive lyrics and may charge for requests. Automatic completion sends requests during playback."
+    },
     "lyricSourcePreference": {
       "label": "Lyric Source Preference",
       "description": "Platform priority when matching online lyrics",
@@ -1430,14 +1520,38 @@
       "description": "Choose how pronunciation is optimized; LLM mode sends lyrics to the configured API and may incur charges. Results are cached and marked as AI-generated",
       "off": "Off",
       "llm": "Generate with LLM",
-      "dictionary": "Offline dictionary (Japanese)"
+      "dictionary": "Local dictionary"
     },
     "lyricEnhancement": {
       "modelTitle": "Lyric Enhancement Model",
       "noModel": "No model selected",
       "configureModel": "Configure model",
-      "dictionaryTitle": "Offline Pronunciation Dictionary",
-      "dictionaryDescription": "Based on Kuromoji and IPADIC; Japanese pronunciation only. Dictionary size is about 17–21 MB",
+      "dictionaryTitle": "Offline pronunciation dictionaries",
+      "dictionaryDescription": "All offline pronunciation dictionaries are downloaded on demand instead of bundled",
+      "manageDictionaries": "Manage dictionaries",
+      "installedSummary": "{installed} / {total} installed",
+      "dictionaries": {
+        "zh-pinyin": {
+          "label": "Mandarin Pinyin",
+          "description": "pinyin-pro dictionary for tone-free line and word-level Pinyin"
+        },
+        "yue-jyutping": {
+          "label": "Cantonese Jyutping",
+          "description": "to-jyutping dictionary for tone-free line and word-level Jyutping"
+        },
+        "ja": {
+          "label": "Japanese (Kuromoji)",
+          "description": "Kuromoji and IPADIC dictionary for Japanese romaji segmentation"
+        },
+        "ko": {
+          "label": "Korean Romanization",
+          "description": "Hangul assimilation and irregular word readings"
+        },
+        "ru": {
+          "label": "Russian Cyrillic to Latin",
+          "description": "Transliterates Cyrillic lyrics into familiar Latin spelling"
+        }
+      },
       "installed": "Installed",
       "notInstalled": "Not installed",
       "downloadDictionary": "Download dictionary",
@@ -1500,8 +1614,8 @@
       "tokenMissing": "No Media-User-Token is stored",
       "storefrontPlaceholder": "Account storefront, e.g. cn; leave empty to detect automatically",
       "regionsPlaceholder": "Extra storefronts, comma-separated, e.g. cn,jp,tw,kr",
-      "languagePlaceholder": "Lyric language, e.g. zh-Hans-CN; leave empty for original text",
-      "scriptPlaceholder": "Defaults to en-Latn",
+      "languagePlaceholder": "Lyric language, e.g. zh-Hans-CN; leave empty to follow the app language",
+      "scriptPlaceholder": "Infer script automatically",
       "saved": "Apple Music TTML configuration saved",
       "saveFailed": "Failed to save Apple Music TTML configuration",
       "testing": "Verifying the token and running a search…",
@@ -1536,7 +1650,7 @@
       },
       "script": {
         "title": "Pronunciation script",
-        "description": "Leave blank for en-Latn. Other scripts are requested alongside Latin pronunciation."
+        "description": "Chinese translations include the inferred Chinese script alongside Latin pronunciation."
       },
       "matchLevel": {
         "title": "Match tolerance",
@@ -2882,11 +2996,7 @@
     },
     "motionCover": {
       "label": "Animated Cover",
-      "description": "Play the album's animated cover in the full player",
-      "off": "Off",
-      "ncm": "NCM Only",
-      "am": "AM Only",
-      "amFirst": "Prefer AM"
+      "description": "Play the album's animated cover in the full player"
     },
     "enableBalancedWrap": {
       "label": "Balanced Line Wrap",
@@ -3022,6 +3132,22 @@
     "askQualityBeforeDownload": {
       "label": "Ask Quality Before Download",
       "description": "Prompt to choose audio quality when downloading from the player; when off, use default quality"
+    },
+    "completionDictionary": {
+      "label": "Japanese dictionary and cache"
+    },
+    "cjkSyllableMerge": {
+      "heading": "Syllable optimization",
+      "label": "Merge individual CJK syllables",
+      "description": "Group consecutive CJK characters with similar durations for display only."
+    },
+    "cjkSyllableMatch": {
+      "label": "Duration similarity",
+      "description": "Higher percentages require closer durations. A gap always separates syllables."
+    },
+    "completionServiceConfig": {
+      "label": "Translation service settings",
+      "description": "Configure the target language and credentials for this service"
     }
   },
   "collection": {
@@ -3095,7 +3221,17 @@
   "folder": {
     "label": "Folders",
     "totalFolders": "{count} folders",
-    "resizeTree": "Resize folder tree"
+    "resizeTree": "Resize folder tree",
+    "refresh": "Incremental scan",
+    "emptyHint": "Add a local music folder or restore a blocked folder.",
+    "open": "Open folder",
+    "batchMatchMetadata": "Batch Match Metadata",
+    "block": "Block folder",
+    "blocked": "Blocked folders",
+    "noneBlocked": "No blocked folders",
+    "blockHint": "The library skips blocked folders and their subfolders. Files stay on disk. Restoring a folder starts a new scan.",
+    "restore": "Restore",
+    "failed": "Folder operation failed. Check the path and access permissions, then try again."
   },
   "stats": {
     "label": "Stats",
@@ -3172,6 +3308,30 @@
       "trackNumber": "Track No.",
       "discNumber": "Disc No.",
       "lyrics": "Embedded Lyrics"
+    }
+  },
+  "batchTagMatch": {
+    "title": "Batch Match Metadata",
+    "description": "Search online candidates and write tags to local audio files in bulk",
+    "platform": "Source",
+    "overwrite": "Overwrite existing fields",
+    "matchCover": "Match cover",
+    "matchLyrics": "Match lyrics",
+    "startMatch": "Start Match",
+    "matching": "Matching...",
+    "applySelected": "Apply Selected ({count})",
+    "applying": "Writing...",
+    "skippedCount": "Skipped {count} non-editable tracks (e.g. CUE tracks or missing paths)",
+    "noEditableTracks": "No editable local audio files",
+    "saveSuccess": "Saved metadata for {count} tracks",
+    "savePartial": "{ok} succeeded, {fail} failed",
+    "saveFailed": "Failed to write metadata in bulk",
+    "status": {
+      "idle": "Idle",
+      "matching": "Matching",
+      "matched": "Matched",
+      "noMatch": "No Match",
+      "failed": "Failed"
     }
   },
   "deviceLatency": {

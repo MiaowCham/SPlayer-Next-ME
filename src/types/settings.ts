@@ -3,7 +3,7 @@ import type { LyricFormat } from "@shared/types/lyrics";
 
 import { DEFAULT_LYRIC_FORMAT_ORDER as DEFAULT_LYRIC_FORMAT_ORDER_SHARED } from "@shared/types/lyrics";
 import type { Platform } from "@shared/types/platform";
-import type { MotionCoverSource, TransitionPreference } from "@shared/types/player";
+import type { TransitionPreference } from "@shared/types/player";
 import type { TransitionMode } from "@shared/types/automix";
 import type { PronunciationOptimization } from "@shared/types/lyricEnhancement";
 
@@ -210,10 +210,16 @@ export interface LyricSettings {
   showOriginal: boolean;
   /** 隐藏可确认的汉语拼音，不隐藏粤拼及其他类型发音 */
   hideChinesePronunciation: boolean;
+  /** 合并时间连续、时值相近的 CJK 单字 */
+  cjkSyllableMerge: boolean;
+  /** 时值相似度下限（百分比） */
+  cjkSyllableMatch: number;
   /** CJK 发音音节间统一补空格，忽略作者的音节分隔 */
   forceSyllableSpacing: boolean;
   /** 强制分隔开启时仍保留 Apple 词源的分词 */
   preserveAppleSyllableSpacing: boolean;
+  /** 按歌词版本覆盖中文发音，缺省为自动识别 */
+  lyricChineseReading: Record<string, "pinyin" | "jyutping">;
   /** 按曲目与版本保存的分词覆盖 */
   lyricVersionSpacing: Record<string, "original" | "spaces">;
   /** AMLL 是否独立计算逐词发音遮罩进度 */
@@ -328,8 +334,8 @@ export interface PlayerSettings {
   showPlaybackSource: boolean;
   /** 颜色是否跟随封面 */
   followCoverColor: boolean;
-  /** 全屏播放器动态封面来源 */
-  motionCoverSource: MotionCoverSource;
+  /** 是否在全屏播放器启用动态封面 */
+  motionCover: boolean;
   /** 全屏播放器自动进入沉浸模式（隐藏顶/底栏与鼠标） */
   autoImmersive: boolean;
   /** 输出设备名称，null 表示跟随系统默认 */

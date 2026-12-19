@@ -34,6 +34,8 @@ export interface SettingConfirm {
 export interface SettingItem {
   /** 唯一 key，同时作为 i18n 前缀：settings.{key}.label / .description */
   key: string;
+  /** 本项上方的小标题翻译键 */
+  headingKey?: string;
   /** 行首图标，一级菜单直接展示的选项需要配置 */
   icon?: Component;
   /** 控件类型 */
@@ -48,10 +50,12 @@ export interface SettingItem {
   step?: number;
   /** slider 刻度标记 */
   marks?: Record<number, string>;
-  /** number 单位后缀 */
+  /** number / slider 单位后缀 */
   unit?: string;
   /** number / 文本输入框的 placeholder */
   placeholderKey?: string;
+  /** 遮挡密钥输入框中的明文 */
+  secret?: boolean;
   /** color 控件是否启用透明度（默认 true） */
   showAlpha?: boolean;
   /** color 控件输出格式（默认 rgb） */

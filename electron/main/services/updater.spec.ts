@@ -248,7 +248,7 @@ describe.each(["win32", "linux"])("统一更新任务（%s）", (platform) => {
     await flushPromises();
     expect(mocks.feed).toHaveBeenCalledWith({
       provider: "generic",
-      url: "https://github.com/MiaowCham/SPlayer-Next/releases/download/" + tag,
+      url: "https://github.com/MiaowCham/SPlayer-Next-ME/releases/download/" + tag,
     });
     expect(service.getUpdateState().meta?.version).toBe(tag.slice(1));
   });
@@ -261,7 +261,7 @@ describe.each(["win32", "linux"])("统一更新任务（%s）", (platform) => {
     const updater = (await import("electron-updater")).default.autoUpdater;
     expect(mocks.feed).toHaveBeenCalledWith({
       provider: "generic",
-      url: "https://github.com/MiaowCham/SPlayer-Next/releases/download/v1.3.0",
+      url: "https://github.com/MiaowCham/SPlayer-Next-ME/releases/download/v1.3.0",
     });
     expect(updater.channel).toBe("latest");
     expect(updater.allowDowngrade).toBe(false);

@@ -11,7 +11,11 @@ export const bootstrap = async (): Promise<void> => {
   syncVisibility();
 
   try {
-    await Promise.allSettled([document.fonts.load('36px "logo"'), logo.decode()]);
+    await Promise.allSettled([
+      document.fonts.load('36px "logo"'),
+      document.fonts.load('700 36px "AlimamaFangYuanTi"'),
+      logo.decode(),
+    ]);
     await window.api.window.ready();
     splash.classList.add("started");
     // 只等待有限入场动画，循环圆点不参与就绪判定。
@@ -26,6 +30,10 @@ export const bootstrap = async (): Promise<void> => {
     );
     const application = await import("./main");
     await Promise.all([application.mountApplication(), entrance]);
+    // 动画完成后略微停顿，确保完整标题有足够停留时间再淡出。
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 320));
+    }
     // Vue 更新完成不代表浏览器已布局，保留一帧让底层界面完成绘制。
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),

@@ -10,7 +10,7 @@ import { useSettingsStore } from "@/stores/settings";
 import { useThemeStore } from "@/stores/theme";
 
 /** 默认主色 */
-export const DEFAULT_PRIMARY = "#fe7971";
+export const DEFAULT_PRIMARY = "#007F7F";
 /** 封面取色竞态 token */
 let coverColorToken = 0;
 /** 封面取样大小 */

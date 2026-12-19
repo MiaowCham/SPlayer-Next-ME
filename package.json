@@ -1,6 +1,6 @@
 {
-  "name": "splayer-next",
-  "productName": "SPlayer-Next",
+  "name": "splayer-next-me",
+  "productName": "SPlayer-Next-ME",
   "desktopName": "top.imsyy.splayer_next",
   "version": "1.2.1",
   "description": "Cross-platform desktop music player with rich lyric support and wide audio format compatibility",
@@ -15,10 +15,10 @@
   "homepage": "https://splayer-next.imsyy.top",
   "repository": {
     "type": "git",
-    "url": "https://github.com/SPlayer-Dev/SPlayer-Next"
+    "url": "https://github.com/MiaowCham/SPlayer-Next-ME"
   },
   "bugs": {
-    "url": "https://github.com/SPlayer-Dev/SPlayer-Next/issues"
+    "url": "https://github.com/MiaowCham/SPlayer-Next-ME/issues"
   },
   "license": "AGPL-3.0",
   "license-file": "LICENSE",
@@ -68,6 +68,7 @@
     "hono": "^4.13.16",
     "kuromoji": "0.1.2",
     "lyric-kit": "^0.7.0",
+    "to-jyutping": "3.1.1",
     "undici": "^8.12.3",
     "wanakana": "5.3.1",
     "ws": "^8.22.1",

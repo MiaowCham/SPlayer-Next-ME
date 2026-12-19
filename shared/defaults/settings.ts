@@ -1,3 +1,4 @@
+import { defaultCompletion } from "../lyricCompletion";
 import type { SystemConfig } from "../types/settings";
 import { defaultPluginsConfig } from "./plugin-api";
 import { defaultHotkeyConfig } from "./hotkeys";
@@ -97,6 +98,7 @@ export const defaultSystemConfig: SystemConfig = {
     fontFamily: "",
   },
   lyric: {
+    completion: { ...defaultCompletion },
     enableOnlineTTMLLyric: false,
     amllDbServer: "",
     enableAppleMusicTTMLLyric: false,
@@ -105,7 +107,7 @@ export const defaultSystemConfig: SystemConfig = {
     appleMusicStorefront: "",
     appleMusicMatchLevel: "standard",
     appleMusicSearchRegions: "cn,jp,tw,kr",
-    appleMusicTranslationLanguage: "zh-Hans-CN",
+    appleMusicTranslationLanguage: "",
     appleMusicTranslationScript: "",
   },
   localLyric: {

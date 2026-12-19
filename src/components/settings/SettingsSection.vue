@@ -52,14 +52,20 @@ const itemStyle = (i: number) => {
       </STag>
     </h3>
     <div class="flex flex-col gap-2.5">
-      <SettingsItem
-        v-for="(item, i) in visibleItems"
-        :key="item.key"
-        :item="item"
-        :highlight-key="highlightKey"
-        :class="{ 'animate-slide-in-item': !entered }"
-        :style="itemStyle(i + 1)"
-      />
+      <template v-for="(item, i) in visibleItems" :key="item.key">
+        <h4
+          v-if="item.headingKey"
+          class="px-1 mt-3.5 text-xs font-medium text-on-surface-variant/70"
+        >
+          {{ t(item.headingKey) }}
+        </h4>
+        <SettingsItem
+          :item="item"
+          :highlight-key="highlightKey"
+          :class="{ 'animate-slide-in-item': !entered }"
+          :style="itemStyle(i + 1)"
+        />
+      </template>
     </div>
   </div>
 </template>

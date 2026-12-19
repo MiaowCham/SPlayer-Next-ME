@@ -4,7 +4,7 @@ title: 分支注释
 
 # 分支注释
 
-本页是 SPlayer-Next · MiaowCham Fork Edition 的分支注释，不是对法律文本的修改或替代。上游 [用户协议与免责声明](/agreement) 和 [隐私政策](/privacy) 的原文保持不变；本页按原文条目说明这些表述在本分支中的含义。原文与 AGPL-3.0 授予的权利和义务不因本页说明而减少；如本页说明与原文或 AGPL-3.0 冲突，以原文与 AGPL-3.0 为准。
+本页是 SPlayer Next ME 的分支注释，不是对法律文本的修改或替代。上游 [用户协议与免责声明](/agreement) 和 [隐私政策](/privacy) 的原文保持不变；本页按原文条目说明这些表述在本分支中的含义。原文与 AGPL-3.0 授予的权利和义务不因本页说明而减少；如本页说明与原文或 AGPL-3.0 冲突，以原文与 AGPL-3.0 为准。
 
 ## 用户协议与免责声明
 
@@ -18,15 +18,15 @@ title: 分支注释
 
 ### 3.4 源代码托管地址
 
-原文列出上游官方源代码地址。在本分支中，本分支源代码托管于 [MiaowCham/SPlayer-Next](https://github.com/MiaowCham/SPlayer-Next)；上游原项目仍托管于 [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next)。本分支继续依据 AGPL-3.0 发布并保留原项目的版权、许可与署名声明。
+原文列出上游官方源代码地址。在本分支中，本分支源代码托管于 [MiaowCham/SPlayer-Next-ME](https://github.com/MiaowCham/SPlayer-Next-ME)；上游原项目仍托管于 [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next)。本分支继续依据 AGPL-3.0 发布并保留原项目的版权、许可与署名声明。
 
 ### 7.2 名称与标识
 
-原文关于“SPlayer”“SPlayer Next”等名称、标识及相关视觉设计的约定继续适用。本分支以 `SPlayer-Next · MiaowCham Fork Edition` 标识自身，不代表获得上游官方授权、赞助或背书，并保留原作者与贡献者的署名和版权信息。
+原文关于“SPlayer”“SPlayer Next”等名称、标识及相关视觉设计的约定继续适用。本分支以 `SPlayer Next ME` 标识自身，不代表获得上游官方授权、赞助或背书，并保留原作者与贡献者的署名和版权信息。
 
 ### 第十章 分发渠道与安全风险（10.1–10.3）
 
-- **10.1 分发渠道：** 原文列出的上游官方仓库与官方网站适用于上游原项目。本分支的版本信息与安装包发布于 [本分支 Releases](https://github.com/MiaowCham/SPlayer-Next/releases)，本分支文档由本仓库 `docs/` 目录构建；上游官网不提供本分支的版本或下载入口。
+- **10.1 分发渠道：** 原文列出的上游官方仓库与官方网站适用于上游原项目。本分支的版本信息与安装包发布于 [本分支 Releases](https://github.com/MiaowCham/SPlayer-Next-ME/releases)，本分支文档由本仓库 `docs/` 目录构建；上游官网不提供本分支的版本或下载入口。
 - **10.2 第三方线路与再分发：** 本分支文档的下载页只提供 GitHub Releases 直链，不提供第三方下载线路。其他网站、网盘、应用商店、论坛或个人的转载、重打包不受本分支或上游维护者控制，不构成本分支的官方发布。
 - **10.3 安全风险提示：** 通过非本分支发布渠道获取的安装包仍存在被篡改、植入恶意代码、捆绑、过期等风险，按原文风险提示由用户自行评估与承担；建议优先从本分支 Releases 获取。
 
@@ -45,7 +45,7 @@ title: 分支注释
 
 ### 第十九章 联系方式
 
-本分支暂无独立联系邮箱。若本分支仓库已开启 Issues，可通过 [Issues](https://github.com/MiaowCham/SPlayer-Next/issues) 反馈问题或咨询协议及隐私政策。请勿在公开讨论中提交个人信息、账号凭据或未经脱敏的日志。原文列出的仓库、官网和邮箱为上游支持渠道，适用于上游项目相关问题。
+本分支暂无独立联系邮箱。若本分支仓库已开启 Issues，可通过 [Issues](https://github.com/MiaowCham/SPlayer-Next-ME/issues) 反馈问题或咨询协议及隐私政策。请勿在公开讨论中提交个人信息、账号凭据或未经脱敏的日志。原文列出的仓库、官网和邮箱为上游支持渠道，适用于上游项目相关问题。
 
 ## 隐私政策
 
@@ -78,6 +78,6 @@ title: 分支注释
 
 ### 第九章 联系我们
 
-本分支暂无独立联系邮箱。若本分支仓库已开启 Issues，可通过 [Issues](https://github.com/MiaowCham/SPlayer-Next/issues) 反馈问题或咨询协议及隐私政策。请勿在公开讨论中提交个人信息、账号凭据或未经脱敏的日志。原文列出的仓库、官网和邮箱为上游支持渠道，适用于上游项目相关问题。
+本分支暂无独立联系邮箱。若本分支仓库已开启 Issues，可通过 [Issues](https://github.com/MiaowCham/SPlayer-Next-ME/issues) 反馈问题或咨询协议及隐私政策。请勿在公开讨论中提交个人信息、账号凭据或未经脱敏的日志。原文列出的仓库、官网和邮箱为上游支持渠道，适用于上游项目相关问题。
 
 > 本页仅为分支适用说明，不构成法律意见。原文见 [用户协议与免责声明](/agreement) 与 [隐私政策](/privacy)。

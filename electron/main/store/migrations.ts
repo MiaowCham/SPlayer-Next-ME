@@ -51,4 +51,15 @@ export const migrations: Migration[] = [
       if (["beta", "nightly"].includes(data.update.channel)) data.update.channel = "ci";
     },
   },
+  {
+    version: 5,
+    /** 自动模式清空旧占位值，自定义语言和已选服务保持不变 */
+    migrate: (data) => {
+      const completion = data.lyric?.completion as
+        (typeof data.lyric.completion & { targetMode?: string }) | undefined;
+      if (!completion) return;
+      if (completion.targetMode === "auto") completion.target = "";
+      delete completion.targetMode;
+    },
+  },
 ];

@@ -13,7 +13,7 @@ import { UPDATE_CHANNELS, type UpdateChannel } from "@shared/types/settings";
 const { autoUpdater } = electronUpdater;
 /** 获取当前通道的发布页 */
 const releasesUrl = (): string =>
-  `https://github.com/${state.channel === "upstream" ? "SPlayer-Dev" : "MiaowCham"}/SPlayer-Next/releases`;
+  `https://github.com/${state.channel === "upstream" ? "SPlayer-Dev/SPlayer-Next" : "MiaowCham/SPlayer-Next-ME"}/releases`;
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 /** 根据实际安装形式决定能力，解压版和开发环境只允许检查 */
@@ -94,7 +94,7 @@ type Release = {
 /** 读取分支发布信息，保留服务端的精确发布时间和更新说明 */
 const readRelease = async <T>(suffix: string): Promise<T> => {
   const response = await fetch(
-    "https://api.github.com/repos/MiaowCham/SPlayer-Next/releases" + suffix,
+    "https://api.github.com/repos/MiaowCham/SPlayer-Next-ME/releases" + suffix,
     { signal: AbortSignal.timeout(15000) },
   );
   if (!response.ok) throw new Error("GitHub Releases HTTP " + response.status);

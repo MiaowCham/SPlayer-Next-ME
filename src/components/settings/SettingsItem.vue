@@ -164,7 +164,7 @@ const descriptionText = computed(() =>
           @change="!usesSystemConfig && applyChange($event)"
           @update:model-value="usesSystemConfig && commitPreview($event)"
         >
-          <template #popover="{ value }">{{ value }}</template>
+          <template #popover="{ value }">{{ value }}{{ item.unit }}</template>
         </SSlider>
         <SColor
           v-else-if="item.type === 'color'"
@@ -201,6 +201,7 @@ const descriptionText = computed(() =>
         <SInput
           v-else-if="item.type === 'text'"
           :key="'text-' + inputVersion"
+          :type="item.secret ? 'password' : 'text'"
           :model-value="model"
           :placeholder="item.placeholderKey ? t(item.placeholderKey) : ''"
           :disabled="isDisabled"

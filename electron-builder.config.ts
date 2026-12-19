@@ -34,7 +34,7 @@ if (updateChannel !== inferredUpdateChannel) {
 
 const config: Configuration = {
   appId: "top.imsyy.splayer-next",
-  productName: "SPlayer-Next",
+  productName: "SPlayer-Next-ME",
   copyright: "Copyright © imsyy 2025",
   directories: { buildResources: "public" },
   fileAssociations,
@@ -44,6 +44,8 @@ const config: Configuration = {
   generateUpdatesFilesForAllChannels: true,
   files: [
     "!**/node_modules/kuromoji/dict/**",
+    "!**/node_modules/to-jyutping/**",
+    "!resources/lyric-dictionaries/**",
     "public/**",
     "out/main/**",
     "out/preload/**",
@@ -112,7 +114,7 @@ const config: Configuration = {
     },
   ],
   win: {
-    executableName: "SPlayer-Next",
+    executableName: "SPlayer-Next-ME",
     icon: "public/icons/logo.ico",
     artifactName: "${productName}-" + artifactVersion + "-${arch}-portable.${ext}",
     forceCodeSigning: false,
@@ -130,15 +132,15 @@ const config: Configuration = {
     include: "build/installer/installer.nsh",
     installerLanguages: ["en_US", "zh_CN"],
     artifactName: "${productName}-" + artifactVersion + "-${arch}-setup.${ext}",
-    shortcutName: "SPlayer Next",
-    uninstallDisplayName: "SPlayer Next",
+    shortcutName: "SPlayer Next ME",
+    uninstallDisplayName: "SPlayer Next ME",
     createDesktopShortcut: "always",
     allowElevation: true,
     allowToChangeInstallationDirectory: true,
     license: "build/license.txt",
   },
   mac: {
-    executableName: "SPlayer-Next",
+    executableName: "SPlayer-Next-ME",
     icon: "public/icons/icon.icns",
     artifactName: "${productName}-" + artifactVersion + "-${arch}.${ext}",
     identity: null,
@@ -164,7 +166,7 @@ const config: Configuration = {
     artifactName: "${productName}-" + artifactVersion + "-${arch}.${ext}",
   },
   linux: {
-    executableName: "SPlayer-Next",
+    executableName: "SPlayer-Next-ME",
     icon: "public/icons/favicon-512x512.png",
     artifactName: "${name}-" + artifactVersion + "-${arch}.${ext}",
     maintainer: "imsyy.top",
@@ -214,7 +216,7 @@ const config: Configuration = {
   publish: {
     provider: "github",
     owner: "MiaowCham",
-    repo: "SPlayer-Next",
+    repo: "SPlayer-Next-ME",
     channel: updateChannel,
   },
 };

@@ -318,6 +318,7 @@ export interface McpAgentApp {
 
 /** 在线歌词服务配置 */
 export interface OnlineLyricSettings {
+  completion: import("../lyricCompletion").CompletionOptions;
   /** 启用在线 TTML 歌词 */
   enableOnlineTTMLLyric: boolean;
   /** AMLL TTML DB 镜像地址模板，需含 %s，%p 可选；留空使用官方 API */
@@ -334,9 +335,9 @@ export interface OnlineLyricSettings {
   appleMusicMatchLevel: "strict" | "standard" | "loose";
   /** 辅助搜索的 Apple Music 曲库地区 */
   appleMusicSearchRegions: string;
-  /** Apple Music 歌词请求的本地化语言 */
+  /** AM 翻译语言，留空跟随软件语言 */
   appleMusicTranslationLanguage: string;
-  /** AM 发音脚本，留空时请求 en-Latn */
+  /** AM 发音脚本，自动补充中文目标字形与拉丁发音 */
   appleMusicTranslationScript: string;
 }
 

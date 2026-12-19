@@ -18,8 +18,8 @@
     "finish": "完成",
     "footer": "可随时在「设置」中调整本次未配置的内容",
     "welcome": {
-      "title": "欢迎使用 SPlayer-Next",
-      "subtitle": "MiaowCham Fork Edition · 完成几步设置即可开始听歌",
+      "title": "欢迎使用 SPlayer Next ME",
+      "subtitle": "完成几步设置即可开始听歌",
       "start": "开始设置",
       "features": {
         "local": {
@@ -49,11 +49,11 @@
     },
     "library": {
       "title": "本地音乐库",
-      "subtitle": "添加要扫描的音乐文件夹，SPlayer-Next 会自动建立曲库索引。可以添加多个目录，也可以之后再添加"
+      "subtitle": "添加要扫描的音乐文件夹，SPlayer Next ME 会自动建立曲库索引。可以添加多个目录，也可以之后再添加"
     },
     "streaming": {
       "title": "流媒体服务器",
-      "subtitle": "SPlayer-Next 支持连接 Subsonic 兼容服务和 Jellyfin / Emby，让你的家庭音乐服务器与播放器无缝集成",
+      "subtitle": "SPlayer Next ME 支持连接 Subsonic 兼容服务和 Jellyfin / Emby，让你的家庭音乐服务器与播放器无缝集成",
       "hint": "完成引导后，前往「设置 → 媒体源配置 → 流媒体管理」即可添加服务器并测试连接",
       "servers": {
         "subsonic": "Subsonic 兼容",
@@ -71,7 +71,7 @@
     },
     "hotkeys": {
       "title": "快捷键",
-      "subtitle": "SPlayer-Next 内置了完整的播放控制快捷键，需要时随时调用",
+      "subtitle": "SPlayer Next ME 内置了完整的播放控制快捷键，需要时随时调用",
       "tips": {
         "global": {
           "title": "全局快捷键",
@@ -603,6 +603,14 @@
     }
   },
   "lyricManager": {
+    "completionSaved": "已保存补全，歌词源文件未改动",
+    "completionEmpty": "尚无补全，请先从版本菜单生成",
+    "completeTranslation": "补全翻译",
+    "rebuildTranslation": "重建翻译",
+    "deleteTranslation": "删除补全翻译",
+    "completePronunciation": "补全发音",
+    "rebuildPronunciation": "重建发音",
+    "deletePronunciation": "删除补全发音",
     "legacyTitle": "转换旧版 LRCN 歌词",
     "legacyNone": "没有发现旧版 LRCN 歌词",
     "legacyFailures": "LRCN 转换失败清单",
@@ -834,6 +842,11 @@
       "titleMatch": "歌名一致",
       "artistMatch": "歌手一致",
       "durationClose": "时长接近"
+    },
+    "chineseReading": {
+      "auto": "中文发音 · 自动识别",
+      "pinyin": "汉语拼音",
+      "jyutping": "粤拼"
     }
   },
   "song": {
@@ -1120,6 +1133,7 @@
       "network": "网络代理",
       "aboutApp": "关于软件",
       "specialThanks": "特别致谢",
+      "forkContributors": "分支贡献者",
       "developers": "开发人员",
       "community": "社区与资讯",
       "update": "更新",
@@ -1130,6 +1144,7 @@
       "audioSource": "播放音源",
       "scrobble": "听歌打卡",
       "lyricManagement": "歌词管理",
+      "lyricCompletion": "歌词优化",
       "lyricContent": "歌词内容",
       "lyricTTML": "TTML 歌词",
       "lyricExclude": "歌词排除",
@@ -1189,11 +1204,17 @@
       "openLogs": "打开日志",
       "originalAuthor": "项目的原作者",
       "pinyin": "中文发音识别",
+      "jyutping": "粤拼离线发音词典",
+      "alimamaFont": "ME 标识方圆体字体（SIL OFL）",
+      "koreanDict": "韩语离线发音词典（AGPL-3.0）",
+      "russianDict": "俄语拉丁化词典（AGPL-3.0）",
       "kuromoji": "日语分词",
       "wana": "假名转换",
       "forkRepo": "分支仓库",
+      "upstreamRepo": "上游源项目",
       "officialSite": "官方网站",
       "showMore": "更多贡献者",
+      "showMoreThanks": "更多致谢",
       "collapse": "收起",
       "commit": "提交",
       "date": "日期",
@@ -1374,6 +1395,75 @@
       "label": "频谱反向",
       "description": "启用后频率从中间向两侧递减，否则递增"
     },
+    "completionTranslationEnabled": {
+      "label": "启用翻译补全",
+      "description": "补全缺失的译文，在线服务会收到歌词内容",
+      "heading": "翻译补全"
+    },
+    "completionTranslationAuto": {
+      "label": "自动补全翻译",
+      "description": "播放时自动请求译文，可能产生费用"
+    },
+    "completionProvider": {
+      "label": "翻译服务",
+      "description": "公共接口可能限流或暂时不可用",
+      "llm": "LLM",
+      "google": "Google（公共接口）",
+      "baidu": "百度（自填密钥）",
+      "deeplPublic": "DeepL（公共接口）",
+      "deepl": "DeepL（自填密钥）"
+    },
+    "completionTarget": {
+      "label": "翻译语言",
+      "description": "留空跟随界面语言。Google 和 DeepL 会在填写语言代码后自动测试。",
+      "test": "测试",
+      "checking": "正在测试…",
+      "ok": "测试通过",
+      "invalid": "不支持此语言代码",
+      "auth": "请检查密钥",
+      "network": "网络连接失败",
+      "quota": "已达服务限额",
+      "failed": "测试失败，请稍后重试",
+      "llm": "留空跟随界面语言，也可直接描述目标语言。",
+      "baidu": "留空跟随界面语言，或填写百度翻译语言代码。",
+      "auto": "自动（{locale}）"
+    },
+    "completionBaiduAppId": {
+      "label": "百度 APP ID",
+      "description": "填写百度翻译开放平台的应用 ID"
+    },
+    "completionBaiduKey": {
+      "label": "百度密钥",
+      "description": "填写与 APP ID 对应的密钥"
+    },
+    "completionDeeplKey": {
+      "label": "DeepL API 密钥",
+      "description": "使用自己的 DeepL API 额度"
+    },
+    "completionPronunciationEnabled": {
+      "label": "启用发音补全",
+      "description": "为缺失发音的歌词添加读音标注",
+      "heading": "发音补全"
+    },
+    "completionPronunciationAuto": {
+      "label": "自动补全发音",
+      "description": "播放时自动标注发音，使用模型可能产生费用"
+    },
+    "completionPronunciationMode": {
+      "label": "发音来源",
+      "description": "使用 LLM 时会向模型服务发送歌词内容",
+      "llm": "LLM",
+      "dictionary": "本地字典",
+      "hybrid": "本地字典 + LLM"
+    },
+    "completionModels": {
+      "label": "配置 AI 模型",
+      "description": "翻译和发音补全共用 AI 模型设置"
+    },
+    "completionWarning": {
+      "title": "启用早期实验功能？",
+      "content": "补全结果可能有误。在线服务会收到歌词内容，并可能产生费用。开启自动补全后，播放时会自动发起请求。"
+    },
     "lyricSourcePreference": {
       "label": "歌词来源偏好",
       "description": "匹配在线歌词时的平台优先级",
@@ -1430,14 +1520,38 @@
       "description": "选择发音优化方式；LLM 模式会将歌词发送到所配置的 API，可能产生费用，结果会缓存并标记为自动生成",
       "off": "关闭",
       "llm": "LLM 生成",
-      "dictionary": "离线词典（日语）"
+      "dictionary": "本地词典"
     },
     "lyricEnhancement": {
       "modelTitle": "歌词增强模型",
       "noModel": "尚未选择模型",
       "configureModel": "配置模型",
       "dictionaryTitle": "离线发音词典",
-      "dictionaryDescription": "基于 Kuromoji 与 IPADIC，目前仅支持日语发音优化；词典约 17–21 MB",
+      "dictionaryDescription": "所有离线发音词典均按需下载，不内嵌到安装包",
+      "manageDictionaries": "管理词典",
+      "installedSummary": "已安装 {installed} / {total}",
+      "dictionaries": {
+        "zh-pinyin": {
+          "label": "汉语拼音词典",
+          "description": "pinyin-pro 词典，支持普通话逐字与逐行无声调拼音"
+        },
+        "yue-jyutping": {
+          "label": "粤拼词典",
+          "description": "to-jyutping 词典，支持粤语逐字与逐行无声调粤拼"
+        },
+        "ja": {
+          "label": "日语分词词典",
+          "description": "Kuromoji 与 IPADIC 词典，支持日语罗马音分词"
+        },
+        "ko": {
+          "label": "韩语发音词典",
+          "description": "韩文连音与不规则词读音表，支持逐字罗马音"
+        },
+        "ru": {
+          "label": "俄语拉丁化词典",
+          "description": "将西里尔字母转换为常见拉丁化写法，支持逐字对齐"
+        }
+      },
       "installed": "已安装",
       "notInstalled": "未安装",
       "downloadDictionary": "下载词典",
@@ -1500,8 +1614,8 @@
       "tokenMissing": "尚未保存 Media-User-Token",
       "storefrontPlaceholder": "账号曲库地区，例如 cn；留空自动读取",
       "regionsPlaceholder": "辅助搜索地区，逗号分隔，例如 cn,jp,tw,kr",
-      "languagePlaceholder": "歌词语言，例如 zh-Hans-CN；留空只请求原文",
-      "scriptPlaceholder": "留空默认使用 en-Latn",
+      "languagePlaceholder": "歌词语言，例如 zh-Hans-CN；留空跟随软件语言",
+      "scriptPlaceholder": "留空自动推导脚本",
       "saved": "Apple Music TTML 配置已保存",
       "saveFailed": "保存 Apple Music TTML 配置失败",
       "testing": "正在验证令牌并尝试搜索…",
@@ -1532,11 +1646,11 @@
       },
       "language": {
         "title": "翻译语言",
-        "description": "请求 TTML 翻译的语言标签。"
+        "description": "留空跟随软件语言，也可指定 zh-Hans-CN 等语言标签。"
       },
       "script": {
         "title": "发音脚本",
-        "description": "留空使用 en-Latn，填写其他脚本时也会同时请求拉丁发音"
+        "description": "中文翻译会自动补充简繁脚本，同时请求拉丁发音"
       },
       "matchLevel": {
         "title": "匹配容错档位",
@@ -2882,11 +2996,7 @@
     },
     "motionCover": {
       "label": "动态封面",
-      "description": "在全屏播放器中播放专辑动态封面",
-      "off": "关闭",
-      "ncm": "仅 NCM",
-      "am": "仅 AM",
-      "amFirst": "AM 优先"
+      "description": "在全屏播放器中播放专辑动态封面"
     },
     "enableBalancedWrap": {
       "label": "智能换行",
@@ -3022,6 +3132,22 @@
     "askQualityBeforeDownload": {
       "label": "下载前询问音质",
       "description": "在播放页点击下载时弹窗选择音质，关闭后直接按默认音质下载"
+    },
+    "completionDictionary": {
+      "label": "日语词典与缓存"
+    },
+    "cjkSyllableMerge": {
+      "heading": "音节优化",
+      "label": "CJK 独立音节合并",
+      "description": "合并时值相近、首尾相连的中日韩单字，仅影响歌词显示"
+    },
+    "cjkSyllableMatch": {
+      "label": "时值匹配度",
+      "description": "匹配度越高，合并要求越严格。时间不连续的单字始终分开"
+    },
+    "completionServiceConfig": {
+      "label": "翻译服务设置",
+      "description": "设置翻译语言和当前服务的 API 凭据"
     }
   },
   "collection": {
@@ -3095,7 +3221,17 @@
   "folder": {
     "label": "文件夹",
     "totalFolders": "共 {count} 个",
-    "resizeTree": "调整文件夹树宽度"
+    "resizeTree": "调整文件夹树宽度",
+    "refresh": "增量扫描",
+    "emptyHint": "添加本地歌曲目录或恢复已屏蔽的文件夹",
+    "open": "打开文件夹",
+    "batchMatchMetadata": "批量匹配元数据",
+    "block": "屏蔽文件夹",
+    "blocked": "已屏蔽文件夹",
+    "noneBlocked": "暂无已屏蔽的文件夹",
+    "blockHint": "屏蔽后，音乐库将忽略该文件夹及其子目录，不会删除磁盘文件。恢复后会自动扫描。",
+    "restore": "恢复",
+    "failed": "目录操作失败，请检查路径和访问权限后重试"
   },
   "stats": {
     "label": "统计",
@@ -3172,6 +3308,30 @@
       "trackNumber": "音轨号",
       "discNumber": "碟号",
       "lyrics": "内嵌歌词"
+    }
+  },
+  "batchTagMatch": {
+    "title": "批量匹配元数据",
+    "description": "联网搜索候选并批量写入本地音频文件标签",
+    "platform": "匹配来源",
+    "overwrite": "覆盖已有字段",
+    "matchCover": "匹配封面",
+    "matchLyrics": "匹配歌词",
+    "startMatch": "开始匹配",
+    "matching": "匹配中...",
+    "applySelected": "应用选中 ({count})",
+    "applying": "写入中...",
+    "skippedCount": "已跳过 {count} 首不支持编辑的曲目（如 CUE 分轨或无路径条目）",
+    "noEditableTracks": "没有可编辑的本地音频文件",
+    "saveSuccess": "已写入 {count} 首曲目的元数据",
+    "savePartial": "成功 {ok} 首，失败 {fail} 首",
+    "saveFailed": "批量写入元数据失败",
+    "status": {
+      "idle": "待匹配",
+      "matching": "匹配中",
+      "matched": "已匹配",
+      "noMatch": "无结果",
+      "failed": "失败"
     }
   },
   "deviceLatency": {
