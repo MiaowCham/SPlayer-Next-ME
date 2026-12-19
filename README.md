@@ -1,8 +1,8 @@
 <div align="center">
 
-<img alt="SPlayer-Next · MiaowCham Fork Edition logo" width="120" height="120" src="public/icons/favicon.png" />
+<img alt="SPlayer Next ME logo" width="120" height="120" src="public/icons/favicon.png" />
 
-<h2>SPlayer-Next · MiaowCham Fork Edition</h2>
+<h2>SPlayer Next ME</h2>
 
 <p>🎵 以歌词体验为重心的 SPlayer-Next 个人分支，打磨歌词管理、逐词渲染与全屏播放器</p>
 
@@ -10,10 +10,10 @@
 <p><strong>分支说明：</strong>本分支基于 <a href="https://github.com/SPlayer-Dev/SPlayer-Next"><strong>SPlayer-Dev/SPlayer-Next</strong></a> 二次开发</p>
 </blockquote>
 
-[![Release](https://img.shields.io/github/v/release/MiaowCham/SPlayer-Next)](https://github.com/MiaowCham/SPlayer-Next/releases)
-[![License](https://img.shields.io/github/license/MiaowCham/SPlayer-Next)](https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/LICENSE)
-[![PRs](https://img.shields.io/github/issues-pr/MiaowCham/SPlayer-Next?label=PRs)](https://github.com/MiaowCham/SPlayer-Next/pulls?q=is%3Apr+is%3Aopen+base%3Afeat%2Flyrics-manager-dev)
-[![Commits ahead of upstream](https://img.shields.io/github/commits-difference/MiaowCham/SPlayer-Next?base=SPlayer-Dev%3Adev&head=feat%2Flyrics-manager-dev&label=ahead%20of%20upstream)](https://github.com/MiaowCham/SPlayer-Next/compare/SPlayer-Dev%3Adev...feat%2Flyrics-manager-dev)
+[![Release](https://img.shields.io/github/v/release/MiaowCham/SPlayer-Next-ME)](https://github.com/MiaowCham/SPlayer-Next-ME/releases)
+[![License](https://img.shields.io/github/license/MiaowCham/SPlayer-Next-ME)](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/LICENSE)
+[![PRs](https://img.shields.io/github/issues-pr/MiaowCham/SPlayer-Next-ME?label=PRs)](https://github.com/MiaowCham/SPlayer-Next-ME/pulls?q=is%3Apr+is%3Aopen+base%3Afeat%2Flyrics-manager-dev)
+[![Commits ahead of upstream](https://img.shields.io/github/commits-difference/MiaowCham/SPlayer-Next-ME?base=SPlayer-Dev%3Adev&head=feat%2Flyrics-manager-dev&label=ahead%20of%20upstream)](https://github.com/MiaowCham/SPlayer-Next-ME/compare/SPlayer-Dev%3Adev...feat%2Flyrics-manager-dev)
 
 [English](./README.en-US.md) | **简体中文**
 
@@ -29,6 +29,7 @@
 - 🔁 **更顺手的播控与队列** —— 深度还原 Apple Music 的播控与队列机制
 - ⚙️ **完全重构的设置页** —— 完全重构设置选项，参考现有成熟多级设置排布，让设置不再眼花缭乱
 - 🧩 **体验与细节修复** —— 更多细节体验优化，让日常使用更加丝滑
+- 🎵**歌词优化（Alpha）** —— 按版本补全翻译与发音，自动跟随界面语言或指定翻译语言。可合并时间相连、时值接近的 CJK 单字音节，保留歌词源文件
 
 ## 功能特性
 

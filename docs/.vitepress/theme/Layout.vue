@@ -39,9 +39,5 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Layout>
-    <template #nav-bar-title-after>
-      <span class="site-title-sub">MiaowCham Fork Edition</span>
-    </template>
-  </Layout>
+  <Layout />
 </template>

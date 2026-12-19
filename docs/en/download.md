@@ -2,7 +2,7 @@
 title: Download
 ---
 
-# Download SPlayer-Next · MiaowCham Fork Edition
+# Download SPlayer Next ME
 
 The list below fetches the latest release for the selected channel from this fork's GitHub Releases and recommends a package for your system. Stable is preferred by default; if this fork has no stable release yet, it automatically switches to the available CI build. All downloads come directly from GitHub Releases.
 
@@ -19,9 +19,9 @@ Stable releases of this fork are dispatched manually after tests pass. CI builds
 
 ## Other sources
 
-- **Previous versions:** Browse all releases of this fork on [GitHub Releases](https://github.com/MiaowCham/SPlayer-Next/releases).
+- **Previous versions:** Browse all releases of this fork on [GitHub Releases](https://github.com/MiaowCham/SPlayer-Next-ME/releases).
 - **Upstream stable:** Get upstream SPlayer-Next from [upstream Releases](https://github.com/SPlayer-Dev/SPlayer-Next/releases) (without this fork's changes).
-- **Build artifacts:** Inspect workflow runs and artifacts in this fork's [GitHub Actions](https://github.com/MiaowCham/SPlayer-Next/actions). Downloading artifacts requires a GitHub account.
+- **Build artifacts:** Inspect workflow runs and artifacts in this fork's [GitHub Actions](https://github.com/MiaowCham/SPlayer-Next-ME/actions). Downloading artifacts requires a GitHub account.
 
 ## Installation notes
 

@@ -4,7 +4,7 @@ title: Fork Notes
 
 # Fork Notes
 
-These notes explain how the upstream [User Agreement and Disclaimer](/en/agreement) and [Privacy Policy](/en/privacy) apply to SPlayer-Next · MiaowCham Fork Edition. They are explanatory notes, not a modification or replacement of the original legal texts, which remain unchanged. Rights and obligations under the original documents and AGPL-3.0 are not reduced by these notes; if the notes conflict with the original documents or AGPL-3.0, the original documents and AGPL-3.0 prevail.
+These notes explain how the upstream [User Agreement and Disclaimer](/en/agreement) and [Privacy Policy](/en/privacy) apply to SPlayer Next ME. They are explanatory notes, not a modification or replacement of the original legal texts, which remain unchanged. Rights and obligations under the original documents and AGPL-3.0 are not reduced by these notes; if the notes conflict with the original documents or AGPL-3.0, the original documents and AGPL-3.0 prevail.
 
 ## User Agreement and Disclaimer
 
@@ -18,15 +18,15 @@ The original defines “Developer” as the copyright holders and open-source co
 
 ### Section 3.4, Source code hosting
 
-The original lists the upstream official source repository. This fork's source is hosted at [MiaowCham/SPlayer-Next](https://github.com/MiaowCham/SPlayer-Next); the upstream project remains at [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next). This fork continues to be released under AGPL-3.0 and retains the original copyright, license and attribution notices.
+The original lists the upstream official source repository. This fork's source is hosted at [MiaowCham/SPlayer-Next-ME](https://github.com/MiaowCham/SPlayer-Next-ME); the upstream project remains at [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next). This fork continues to be released under AGPL-3.0 and retains the original copyright, license and attribution notices.
 
 ### Section 7.2, Names and marks
 
-The original terms about “SPlayer”, “SPlayer Next” and related visual assets continue to apply. This fork identifies itself as `SPlayer-Next · MiaowCham Fork Edition`; this does not claim official authorization, sponsorship or endorsement from upstream. Original author and contributor credits remain.
+The original terms about “SPlayer”, “SPlayer Next” and related visual assets continue to apply. This fork identifies itself as `SPlayer Next ME`; this does not claim official authorization, sponsorship or endorsement from upstream. Original author and contributor credits remain.
 
 ### Section 10, Distribution channels and security (10.1–10.3)
 
-- **10.1 Distribution:** The upstream official repository and website listed in the original apply to the upstream project. Fork releases and packages are published in [this fork's Releases](https://github.com/MiaowCham/SPlayer-Next/releases), and this documentation site is built from `docs/` in this fork. The upstream website does not offer fork builds or downloads.
+- **10.1 Distribution:** The upstream official repository and website listed in the original apply to the upstream project. Fork releases and packages are published in [this fork's Releases](https://github.com/MiaowCham/SPlayer-Next-ME/releases), and this documentation site is built from `docs/` in this fork. The upstream website does not offer fork builds or downloads.
 - **10.2 Third-party routes and redistribution:** This fork's download page provides only direct links to GitHub Releases, with no third-party download routes. Mirrors, app stores, forums, repackaged builds and redistributions are not controlled by the fork or upstream maintainers and are not official releases of this fork.
 - **10.3 Security risks:** Builds obtained outside this fork's release channels may be modified, bundled, outdated or malicious. The original risk notice applies; prefer this fork's Releases.
 
@@ -45,7 +45,7 @@ The original publication method applies to upstream official channels. Fork revi
 
 ### Section 19, Contact
 
-This fork has no dedicated contact email. If Issues are enabled in the fork repository, you can use [Issues](https://github.com/MiaowCham/SPlayer-Next/issues) to report problems or ask about the agreement or privacy policy. Do not post personal information, credentials or unredacted logs publicly. The website, repository and email listed in the original document are for upstream support.
+This fork has no dedicated contact email. If Issues are enabled in the fork repository, you can use [Issues](https://github.com/MiaowCham/SPlayer-Next-ME/issues) to report problems or ask about the agreement or privacy policy. Do not post personal information, credentials or unredacted logs publicly. The website, repository and email listed in the original document are for upstream support.
 
 ## Privacy Policy
 
@@ -78,6 +78,6 @@ The original statement about publishing updates on the “official documentation
 
 ### Section 9, Contact
 
-This fork has no dedicated contact email. If Issues are enabled in the fork repository, you can use [Issues](https://github.com/MiaowCham/SPlayer-Next/issues) to report problems or ask about the agreement or privacy policy. Do not post personal information, credentials or unredacted logs publicly. The website, repository and email listed in the original document are for upstream support.
+This fork has no dedicated contact email. If Issues are enabled in the fork repository, you can use [Issues](https://github.com/MiaowCham/SPlayer-Next-ME/issues) to report problems or ask about the agreement or privacy policy. Do not post personal information, credentials or unredacted logs publicly. The website, repository and email listed in the original document are for upstream support.
 
 > These notes only explain how the original documents apply to this fork and are not legal advice. See the original [User Agreement and Disclaimer](/en/agreement) and [Privacy Policy](/en/privacy).

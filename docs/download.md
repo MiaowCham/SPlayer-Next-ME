@@ -2,7 +2,7 @@
 title: 下载
 ---
 
-# 下载 SPlayer-Next · MiaowCham Fork Edition
+# 下载 SPlayer Next ME
 
 下方会自动从本分支的 GitHub Releases 拉取所选通道的最新版本，并根据你的系统推荐合适的安装包。默认优先选择 Stable 正式版；若本分支尚未发布正式版，会自动切换到可用的 CI 构建版。所有下载均直接来自 GitHub Releases。
 
@@ -19,9 +19,9 @@ title: 下载
 
 ## 其他获取方式
 
-- **历史版本**：前往本分支的 [GitHub Releases](https://github.com/MiaowCham/SPlayer-Next/releases) 查看全部发布记录。
+- **历史版本**：前往本分支的 [GitHub Releases](https://github.com/MiaowCham/SPlayer-Next-ME/releases) 查看全部发布记录。
 - **上游正式版**：可在 [上游 Releases](https://github.com/SPlayer-Dev/SPlayer-Next/releases) 获取原版 SPlayer-Next（不包含本分支的特色改动）。
-- **构建产物**：可在本分支的 [GitHub Actions](https://github.com/MiaowCham/SPlayer-Next/actions) 查看构建记录与产物（下载产物需登录 GitHub）。
+- **构建产物**：可在本分支的 [GitHub Actions](https://github.com/MiaowCham/SPlayer-Next-ME/actions) 查看构建记录与产物（下载产物需登录 GitHub）。
 
 ## 安装提示
 

@@ -130,7 +130,7 @@ const result = await splayer.api.call("netease", "/api/listen/together/status/ge
 
 :::
 
-Paths cannot be full URLs. `params` does not accept `cookie`, `domain`, `proxy`, or `headers`; use [request](#request) for external services. Endpoint names and business parameters match this fork's [API modules](https://github.com/MiaowCham/SPlayer-Next/tree/feat/lyrics-manager-dev/electron/main/apis).
+Paths cannot be full URLs. `params` does not accept `cookie`, `domain`, `proxy`, or `headers`; use [request](#request) for external services. Endpoint names and business parameters match this fork's [API modules](https://github.com/MiaowCham/SPlayer-Next-ME/tree/feat/lyrics-manager-dev/electron/main/apis).
 
 ## Network and notifications {#network}
 

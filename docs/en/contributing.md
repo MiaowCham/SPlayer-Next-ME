@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for contributing to SPlayer-Next · MiaowCham Fork Edition. This page covers the local environment, documentation locations and contribution conventions for this branch.
+Thank you for contributing to SPlayer Next ME. This page covers the local environment, documentation locations and contribution conventions for this branch.
 
 ## Requirements
 
@@ -11,8 +11,8 @@ Thank you for contributing to SPlayer-Next · MiaowCham Fork Edition. This page 
 ## Getting started
 
 ```bash
-git clone https://github.com/MiaowCham/SPlayer-Next.git
-cd SPlayer-Next
+git clone https://github.com/MiaowCham/SPlayer-Next-ME.git
+cd SPlayer-Next-ME
 pnpm install
 pnpm dev
 
@@ -70,9 +70,9 @@ docs/engineering/   Detailed lyric and background engineering notes
 
 Project memory and further documentation:
 
-- [README.md](https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/README.md) / [README.en-US.md](https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/README.en-US.md): project introduction and branch highlights
-- [AGENTS.md](https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/AGENTS.md): long-term conventions, technical constraints, project structure and documentation map
-- [ARCHITECTURE.md](https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/ARCHITECTURE.md) / [DECISIONS.md](https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/DECISIONS.md): architecture and settled design decisions
+- [README.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/README.md) / [README.en-US.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/README.en-US.md): project introduction and branch highlights
+- [AGENTS.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/AGENTS.md): long-term conventions, technical constraints, project structure and documentation map
+- [ARCHITECTURE.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/ARCHITECTURE.md) / [DECISIONS.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/DECISIONS.md): architecture and settled design decisions
 - `plans/`: local-only progress and TODOs (gitignored; never commit)
 
 ## Conventions

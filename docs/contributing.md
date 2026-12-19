@@ -1,6 +1,6 @@
 # 贡献指南
 
-欢迎为 SPlayer-Next · MiaowCham Fork Edition 贡献代码！本页介绍本分支的本地开发环境、文档位置与提交约定。
+欢迎为 SPlayer Next ME 贡献代码！本页介绍本分支的本地开发环境、文档位置与提交约定。
 
 ## 环境要求
 
@@ -12,8 +12,8 @@
 
 ```bash
 # 克隆仓库
-git clone https://github.com/MiaowCham/SPlayer-Next.git
-cd SPlayer-Next
+git clone https://github.com/MiaowCham/SPlayer-Next-ME.git
+cd SPlayer-Next-ME
 
 # 安装依赖
 pnpm install
@@ -79,9 +79,9 @@ docs/engineering/   歌词、背景等专题技术文档
 
 更多项目记忆与文档位置：
 
-- [README.md](https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/README.md) / [README.en-US.md](https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/README.en-US.md)：项目介绍与功能特色
-- [AGENTS.md](https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/AGENTS.md)：长期开发规范、技术约束、项目结构与文档地图
-- [ARCHITECTURE.md](https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/ARCHITECTURE.md) / [DECISIONS.md](https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/DECISIONS.md)：架构设计与关键取舍
+- [README.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/README.md) / [README.en-US.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/README.en-US.md)：项目介绍与功能特色
+- [AGENTS.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/AGENTS.md)：长期开发规范、技术约束、项目结构与文档地图
+- [ARCHITECTURE.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/ARCHITECTURE.md) / [DECISIONS.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/DECISIONS.md)：架构设计与关键取舍
 - `plans/`：仅本地保留的进度与待办（已被忽略，禁止提交）
 
 ## 代码约定

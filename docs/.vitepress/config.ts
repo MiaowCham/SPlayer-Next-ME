@@ -8,7 +8,7 @@ syncRootDocs();
 const base = (process.env.DOCS_BASE_PATH ?? "").replace(/\/$/, "") + "/";
 
 const socialLinks: DefaultTheme.SocialLink[] = [
-  { icon: "github", link: "https://github.com/MiaowCham/SPlayer-Next" },
+  { icon: "github", link: "https://github.com/MiaowCham/SPlayer-Next-ME" },
 ];
 
 const zhTheme: DefaultTheme.Config = {
@@ -40,8 +40,8 @@ const zhTheme: DefaultTheme.Config = {
       text: "GitHub",
       items: [
         {
-          text: "分支仓库（MiaowCham/SPlayer-Next）",
-          link: "https://github.com/MiaowCham/SPlayer-Next",
+          text: "分支仓库（MiaowCham/SPlayer-Next-ME）",
+          link: "https://github.com/MiaowCham/SPlayer-Next-ME",
         },
         {
           text: "上游仓库（SPlayer-Dev/SPlayer-Next）",
@@ -147,11 +147,11 @@ const zhTheme: DefaultTheme.Config = {
   outline: { level: [2, 3], label: "文章目录" },
   footer: {
     message: `基于 AGPL-3.0 许可发布 | <a href="${base}agreement">用户协议</a> | <a href="${base}privacy">隐私策略</a> | <a href="${base}fork-notes">分支注释</a>`,
-    copyright: "Copyright © 2025-present imsyy · MiaowCham Fork Edition",
+    copyright: "Copyright © 2025-present imsyy",
   },
   editLink: {
     pattern:
-      "https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/docs/:path?plain=1",
+      "https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/docs/:path?plain=1",
     text: "查看或编辑此页",
   },
   lastUpdated: {
@@ -189,8 +189,8 @@ const enTheme: DefaultTheme.Config = {
       text: "GitHub",
       items: [
         {
-          text: "Fork (MiaowCham/SPlayer-Next)",
-          link: "https://github.com/MiaowCham/SPlayer-Next",
+          text: "Fork (MiaowCham/SPlayer-Next-ME)",
+          link: "https://github.com/MiaowCham/SPlayer-Next-ME",
         },
         {
           text: "Upstream (SPlayer-Dev/SPlayer-Next)",
@@ -289,11 +289,11 @@ const enTheme: DefaultTheme.Config = {
   outline: { level: [2, 3], label: "On this page" },
   footer: {
     message: `Released under AGPL-3.0 | <a href="${base}en/agreement">User Agreement</a> | <a href="${base}en/privacy">Privacy Policy</a> | <a href="${base}en/fork-notes">Fork Notes</a>`,
-    copyright: "Copyright © 2025-present imsyy · MiaowCham Fork Edition",
+    copyright: "Copyright © 2025-present imsyy",
   },
   editLink: {
     pattern:
-      "https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/docs/:path?plain=1",
+      "https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/docs/:path?plain=1",
     text: "View or edit this page",
   },
   lastUpdated: {
@@ -302,15 +302,23 @@ const enTheme: DefaultTheme.Config = {
   },
 };
 
+const appearanceBootstrapScript = `(()=>{try{const e=localStorage.getItem("vitepress-theme-appearance")||"auto",t=e==="dark"||(e==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",t)}catch(e){document.documentElement.classList.toggle("dark",matchMedia("(prefers-color-scheme: dark)").matches)}})();`;
+const appearanceBootstrapStyle = `html{background:#fff;color-scheme:light}html.dark{background:#1b1b1f;color-scheme:dark}`;
+const appearanceBootstrap = `<script data-cfasync="false" id="appearance-bootstrap">${appearanceBootstrapScript}</script><style>${appearanceBootstrapStyle}</style>`;
+
 export default defineConfig({
   base,
+  // 在首次绘制前应用主题；data-cfasync 可避免 Cloudflare Rocket Loader 延迟执行。
+  transformHtml(code) {
+    return code.replace("<head>", `<head>${appearanceBootstrap}`);
+  },
   // pnpm 为同版 Vite 建立了不同的 peer 依赖实例，运行时插件接口一致。
   vite: {
     plugins: [rootDocsPlugin(), llmstxt({ workDir: "en" })] as unknown as NonNullable<
       UserConfig["vite"]
     >["plugins"],
   },
-  title: "SPlayer-Next · MiaowCham Fork Edition",
+  title: "SPlayer Next ME",
   markdown: {
     math: true,
     config(md) {
@@ -328,6 +336,12 @@ export default defineConfig({
   },
   srcExclude: ["superpowers/**"],
   head: [
+    [
+      "script",
+      { "data-cfasync": "false", id: "appearance-bootstrap-head" },
+      appearanceBootstrapScript,
+    ],
+    ["style", {}, appearanceBootstrapStyle],
     ["link", { rel: "icon", href: `${base}favicon.png` }],
     ["meta", { name: "author", content: "imsyy, MiaowCham" }],
     [
@@ -335,7 +349,7 @@ export default defineConfig({
       {
         name: "keywords",
         content:
-          "SPlayer,SPlayer-Next,MiaowCham,Fork Edition,music player,desktop lyrics,lyric management,streaming,Electron,Vue3,Rust",
+          "SPlayer,SPlayer-Next-ME,MiaowCham,music player,desktop lyrics,lyric management,streaming,Electron,Vue3,Rust",
       },
     ],
   ],
@@ -343,21 +357,20 @@ export default defineConfig({
     root: {
       label: "简体中文",
       lang: "zh-CN",
-      description: "SPlayer-Next · MiaowCham Fork Edition：以歌词体验为重心的桌面音乐播放器分支",
+      description: "SPlayer Next ME：以歌词体验为重心的桌面音乐播放器分支",
       themeConfig: zhTheme,
     },
     en: {
       label: "English",
       lang: "en-US",
       link: "/en/",
-      description:
-        "SPlayer-Next · MiaowCham Fork Edition: a desktop music player branch focused on the lyric experience",
+      description: "SPlayer Next ME: a desktop music player branch focused on the lyric experience",
       themeConfig: enTheme,
     },
   },
   themeConfig: {
     logo: "/favicon.png",
-    siteTitle: "SPlayer-Next",
+    siteTitle: 'SPlayer Next <span class="me-mark">ME</span>',
     socialLinks,
     search: {
       provider: "local",

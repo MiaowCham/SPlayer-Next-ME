@@ -2,8 +2,7 @@
 layout: home
 
 hero:
-  name: "SPlayer-Next"
-  text: "MiaowCham Fork Edition"
+  name: '<span class="hero-brand"><img class="hero-brand-icon" src="/favicon.png" alt="SPlayer Next ME" /><span class="hero-brand-text"><span class="hero-brand-title">SPlayer Next</span><span class="me-mark hero-brand-me">ME</span></span></span>'
   tagline: 基于上游 SPlayer-Next 的个人分支，以歌词体验为重心，打磨歌词管理、逐词渲染、全屏播放页与设置体验。
   actions:
     - theme: brand
@@ -14,7 +13,7 @@ hero:
       link: /guide
     - theme: alt
       text: GitHub
-      link: https://github.com/MiaowCham/SPlayer-Next
+      link: https://github.com/MiaowCham/SPlayer-Next-ME
 
 features:
   - icon: 🗂️

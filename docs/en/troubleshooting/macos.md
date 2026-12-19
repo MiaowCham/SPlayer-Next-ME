@@ -27,6 +27,6 @@ If media keys do not work, close applications that may capture them and review *
 
 ## Update failures
 
-1. Download the latest build from this fork's [GitHub Releases](https://github.com/MiaowCham/SPlayer-Next/releases).
+1. Download the latest build from this fork's [GitHub Releases](https://github.com/MiaowCham/SPlayer-Next-ME/releases).
 2. Remove the old application and reinstall.
 3. Check your network connection.

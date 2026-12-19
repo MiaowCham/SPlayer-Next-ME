@@ -1,6 +1,6 @@
 # 架构设计
 
-本文记录 SPlayer-Next · MiaowCham Fork Edition 的长期架构、技术选型与关键数据流。开发规范、验证命令和文档索引见 [AGENTS.md](./AGENTS.md)，已确定的设计取舍与被否决方案见 [DECISIONS.md](./DECISIONS.md)，歌词与背景的专题约束见 [docs/engineering/](./docs/engineering/)。
+本文记录 SPlayer Next ME 的长期架构、技术选型与关键数据流。开发规范、验证命令和文档索引见 [AGENTS.md](./AGENTS.md)，已确定的设计取舍与被否决方案见 [DECISIONS.md](./DECISIONS.md)，歌词与背景的专题约束见 [docs/engineering/](./docs/engineering/)。
 
 本分支基于 [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next) 的上游架构，在歌词全流程、全屏播放页、原生背景与分通道发布上做了增强；进程边界与核心数据所有权沿用上游设计。
 

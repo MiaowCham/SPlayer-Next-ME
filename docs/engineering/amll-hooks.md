@@ -11,6 +11,8 @@
 
 ## AMLL 私有协议
 
+逐字副行使用 `FmKaba_romanWord`。升级 core 时应核对该类名及强调词的子元素留白规则。普通词与强调词的副行均应为零内边距、顶部外边距 0.2em，否则放大发音后主行会错位。分别检查独立遮罩开启和关闭的情况。
+
 Hook 由 `AMLLLyrics.vue` 的展示副本写入，不是 AMLL 的公开设置。Core 实例使用 `shallowRef`，保留挂载、异步等待与卸载之间的身份校验。
 
 | Hook                                                               | 消费位置与约束                                                                                       |
@@ -41,7 +43,7 @@ ESM 与 CommonJS 的消费方法必须保持一致；CommonJS 另修复了 struc
 
 同亮主行上限由 `limitOverlap` 截短渲染时间轴（两行或三行），不修改源歌词；重叠锚点由 `getOverlapAlignPosition` 根据高亮主行组的实测高度、间距与重叠时长计算，第三行仅在空间允许时预留位置。首行退出后由时间线生成清理差异，把锚点交给仍在播放的主行；关闭抬高设置时恢复上游高亮保留规则。
 
-对齐 setter 会主动刷新布局，适配层缓存最终位置，避免每次进度推送重复设置。显式调用 `calcLayout` 必须传入 `LayoutReason`，锚点使用 `LayoutAlignAnchor`。间奏以 `anchorLineIndex + 1` 插槽为基准，顶部和底部锚点对齐可见圆点，排除外侧留白。
+对齐 setter 会主动刷新布局，适配层缓存最终位置，避免每次进度推送重复设置。显式调用 `calcLayout` 必须传入 `LayoutReason`，锚点使用 `LayoutAlignAnchor`。间奏以 `anchorLineIndex + 1` 插槽为基准，圆点在插槽内上下等距。顶部和底部锚点通过调整整组布局偏移对齐可见圆点。
 
 ## 默认引擎迁移
 

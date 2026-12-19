@@ -1,8 +1,8 @@
 <div align="center">
 
-<img alt="SPlayer-Next · MiaowCham Fork Edition logo" width="120" height="120" src="public/icons/favicon.png" />
+<img alt="SPlayer Next ME logo" width="120" height="120" src="public/icons/favicon.png" />
 
-<h2>SPlayer-Next · MiaowCham Fork Edition</h2>
+<h2>SPlayer Next ME</h2>
 
 <p>🎵 A personal SPlayer-Next branch with a lyric-first focus: refined lyric management, word-by-word rendering and a polished full-screen player</p>
 
@@ -10,10 +10,10 @@
 <p><strong>About this fork:</strong> This branch is a fork developed from <a href="https://github.com/SPlayer-Dev/SPlayer-Next"><strong>SPlayer-Dev/SPlayer-Next</strong></a>.</p>
 </blockquote>
 
-[![Release](https://img.shields.io/github/v/release/MiaowCham/SPlayer-Next)](https://github.com/MiaowCham/SPlayer-Next/releases)
-[![License](https://img.shields.io/github/license/MiaowCham/SPlayer-Next)](https://github.com/MiaowCham/SPlayer-Next/blob/feat/lyrics-manager-dev/LICENSE)
-[![PRs](https://img.shields.io/github/issues-pr/MiaowCham/SPlayer-Next?label=PRs)](https://github.com/MiaowCham/SPlayer-Next/pulls?q=is%3Apr+is%3Aopen+base%3Afeat%2Flyrics-manager-dev)
-[![Commits ahead of upstream](https://img.shields.io/github/commits-difference/MiaowCham/SPlayer-Next?base=SPlayer-Dev%3Adev&head=feat%2Flyrics-manager-dev&label=ahead%20of%20upstream)](https://github.com/MiaowCham/SPlayer-Next/compare/SPlayer-Dev%3Adev...feat%2Flyrics-manager-dev)
+[![Release](https://img.shields.io/github/v/release/MiaowCham/SPlayer-Next-ME)](https://github.com/MiaowCham/SPlayer-Next-ME/releases)
+[![License](https://img.shields.io/github/license/MiaowCham/SPlayer-Next-ME)](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/LICENSE)
+[![PRs](https://img.shields.io/github/issues-pr/MiaowCham/SPlayer-Next-ME?label=PRs)](https://github.com/MiaowCham/SPlayer-Next-ME/pulls?q=is%3Apr+is%3Aopen+base%3Afeat%2Flyrics-manager-dev)
+[![Commits ahead of upstream](https://img.shields.io/github/commits-difference/MiaowCham/SPlayer-Next-ME?base=SPlayer-Dev%3Adev&head=feat%2Flyrics-manager-dev&label=ahead%20of%20upstream)](https://github.com/MiaowCham/SPlayer-Next-ME/compare/SPlayer-Dev%3Adev...feat%2Flyrics-manager-dev)
 
 **English** | [简体中文](./README.md)
 
@@ -23,6 +23,10 @@
 
 ## Fork highlights
 
+- **Lyric optimization (Alpha)** — Generate translations and pronunciation per version. Follow the interface language or set a translation target. Merge contiguous CJK syllables of similar duration without changing source files.
+- **Local pronunciation** — Built-in Mandarin Pinyin, Cantonese Jyutping and Korean romanization. Cantonese is detected automatically and can be overridden per lyric version. Japanese requires a separate dictionary download.
+- **DeepSeek protocol** — Select DeepSeek in AI model settings and enter just the API key.
+- **Folder management** — Manage library roots and exclude or restore subfolders without deleting files.
 - 🗂️ **End-to-end lyric management** — Manage online and local lyric libraries in one place.
 - 🎼 **Enhanced dual lyric engines** — AMLL and the default lyric engine enhanced together for a lyric experience closer to Apple Music.
 - 🎨 **Full-screen player and AM-style backgrounds** — Reworked full-screen AM and SPAM layouts, with added AM-style dynamic backgrounds.

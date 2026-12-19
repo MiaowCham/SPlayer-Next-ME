@@ -73,8 +73,8 @@ These resources are generated from the English Markdown sources on every documen
 Specify behavior, triggers, settings, and any services the plugin needs. For example:
 
 ```text
-Read https://github.com/MiaowCham/SPlayer-Next/tree/feat/lyrics-manager-dev/docs and the relevant documentation,
-then develop a SPlayer-Next (MiaowCham Fork Edition) plugin.
+Read https://github.com/MiaowCham/SPlayer-Next-ME/tree/feat/lyrics-manager-dev/docs and the relevant documentation,
+then develop a SPlayer Next ME plugin.
 
 Behavior: Log the title on track changes, with a plugin setting to disable logging.
 Plugin ID: you.track-log

@@ -1,6 +1,6 @@
 # User Guide
 
-This page covers the main features and controls of SPlayer-Next · MiaowCham Fork Edition. This branch is based on upstream SPlayer-Next and keeps its multi-format playback, streaming, plugins and system integrations, with a focus on lyric management and player experience. See [Download](/en/download) for installation packages.
+This page covers the main features and controls of SPlayer Next ME. This branch is based on upstream SPlayer-Next and keeps its multi-format playback, streaming, plugins and system integrations, with a focus on lyric management and player experience. See [Download](/en/download) for installation packages.
 
 ## Playback and queue
 

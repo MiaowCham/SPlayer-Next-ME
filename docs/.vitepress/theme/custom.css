@@ -1,19 +1,65 @@
-:root {
-  --vp-c-brand-1: #fe7971;
-  --vp-c-brand-2: #e86b63;
-  --vp-c-brand-3: #d25e56;
+@font-face {
+  font-family: "AlimamaFangYuanTi";
+  src: url("/fonts/alimama-fangyuanti-vf.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
-  --vp-c-brand-soft: rgba(254, 121, 113, 0.14);
-  --vp-c-brand-dimm: rgba(254, 121, 113, 0.08);
+.me-mark {
+  font-family: "AlimamaFangYuanTi", sans-serif;
+  font-weight: 700;
+}
+
+:root {
+  --vp-c-brand-1: #007f7f;
+  --vp-c-brand-2: #006b6b;
+  --vp-c-brand-3: #005757;
+
+  --vp-c-brand-soft: rgba(0, 127, 127, 0.14);
+  --vp-c-brand-dimm: rgba(0, 127, 127, 0.08);
 }
 
 .dark {
-  --vp-c-brand-1: #ff938a;
-  --vp-c-brand-2: #fe7971;
-  --vp-c-brand-3: #e86b63;
+  --vp-c-brand-1: #52b5b5;
+  --vp-c-brand-2: #3fa3a3;
+  --vp-c-brand-3: #2f8f8f;
 
-  --vp-c-brand-soft: rgba(255, 147, 138, 0.16);
-  --vp-c-brand-dimm: rgba(255, 147, 138, 0.1);
+  --vp-c-brand-soft: rgba(82, 181, 181, 0.16);
+  --vp-c-brand-dimm: rgba(82, 181, 181, 0.1);
+}
+
+.hero-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.hero-brand-icon {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  border-radius: 20px;
+}
+
+.hero-brand-text {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.05;
+}
+
+.hero-brand-title {
+  font-size: 0.72em;
+  color: var(--vp-c-text-1);
+  -webkit-text-fill-color: var(--vp-c-text-1);
+}
+
+.hero-brand-me {
+  margin-top: 4px;
+  font-size: 0.96em;
+  color: var(--vp-c-brand-1);
+  -webkit-text-fill-color: var(--vp-c-brand-1);
 }
 
 .DocSearch-Button {
@@ -23,39 +69,6 @@
 
 summary {
   cursor: pointer;
-}
-
-/* 顶栏左侧品牌区：Logo 保持纵向居中，主标题下方显示分支副标题 */
-.VPNavBarTitle .title {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
-  align-content: center;
-  align-items: center;
-  column-gap: 8px;
-  row-gap: 1px;
-}
-
-.VPNavBarTitle .title .logo {
-  grid-row: 1 / span 2;
-  margin-right: 0;
-}
-
-.VPNavBarTitle .title > span:first-of-type {
-  grid-column: 2;
-  align-self: end;
-  line-height: 1.25;
-}
-
-.VPNavBarTitle .site-title-sub {
-  grid-column: 2;
-  align-self: start;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  color: var(--vp-c-text-2);
-  white-space: nowrap;
 }
 
 /* Mermaid 流程图容器 */
@@ -90,14 +103,4 @@ summary {
   color: var(--vp-c-danger-1);
   text-align: left;
   white-space: pre-wrap;
-}
-
-@media (max-width: 639px) {
-  .VPNavBarTitle .title {
-    column-gap: 6px;
-  }
-
-  .VPNavBarTitle .site-title-sub {
-    font-size: 9px;
-  }
 }

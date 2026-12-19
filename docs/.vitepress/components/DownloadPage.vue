@@ -99,7 +99,7 @@ import {
   type DownloadAsset,
 } from "../utils/downloadAssets";
 
-const GITHUB_REPO = "MiaowCham/SPlayer-Next";
+const GITHUB_REPO = "MiaowCham/SPlayer-Next-ME";
 const releasesUrl = `https://github.com/${GITHUB_REPO}/releases`;
 
 interface Release {

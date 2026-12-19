@@ -35,4 +35,4 @@ rm -rf /Applications/SPlayer-Next.app
 rm -rf ~/Library/Application\ Support/SPlayer-Next
 ```
 
-Download a fresh copy from this fork's [GitHub Releases](https://github.com/MiaowCham/SPlayer-Next/releases), remove the quarantine attribute, and try again.
+Download a fresh copy from this fork's [GitHub Releases](https://github.com/MiaowCham/SPlayer-Next-ME/releases), remove the quarantine attribute, and try again.

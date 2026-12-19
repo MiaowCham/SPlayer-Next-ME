@@ -1,6 +1,6 @@
 # 使用指南
 
-本页介绍 SPlayer-Next · MiaowCham Fork Edition 的主要功能与操作。本分支基于上游 SPlayer-Next 二次开发，保留多格式播放、流媒体、插件与系统集成等基础能力，并重点增强了歌词管理与播放页体验。安装包见 [下载](/download)。
+本页介绍 SPlayer Next ME 的主要功能与操作。本分支基于上游 SPlayer-Next 二次开发，保留多格式播放、流媒体、插件与系统集成等基础能力，并重点增强了歌词管理与播放页体验。安装包见 [下载](/download)。
 
 ## 播放与队列
 
