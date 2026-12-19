@@ -126,7 +126,7 @@ flowchart TB
 
 ### 发布与更新
 
-- `.github/workflows/test.yml` 负责单元测试与原生模块测试，可在分支 push、PR 与 `workflow_call` 时运行；`dev.yml` 在 `feat/lyrics-manager-dev` 的相关路径 push 时调用 `packages.yml` 生成 CI 预发布；`release.yml` 仅支持手动 `workflow_dispatch`，先测试再发布正式版；`mac.yml` 提供独立的 macOS 手动补包。
+- `.github/workflows/test.yml` 负责单元测试与原生模块测试，可在分支 push、PR 与 `workflow_call` 时运行；`dev.yml` 在 `dev` 的相关路径 push 时调用 `packages.yml` 生成 CI 预发布；`release.yml` 仅支持手动 `workflow_dispatch`，先测试再发布正式版；`mac.yml` 提供独立的 macOS 手动补包。
 - 本分支更新器支持 `stable`（本分支正式版）、`ci`（CI 构建版）与 `upstream`（上游正式版）三条通道。`electron/main/services/updater.ts` 按通道匹配 tag、预发布标记与资源资格，读 GitHub Releases 分页并按 `published_at` 精确选版；当前通道没有发布时返回“已是最新”，不依赖 `/latest`。
 - 更新说明读取 Release 正文；CI 预发布说明包含不稳定提示、本次新增提交与比较链接。更新器在空闲时才应用通道与 feed，切换通道或并发检查时用代次丢弃旧结果。
 

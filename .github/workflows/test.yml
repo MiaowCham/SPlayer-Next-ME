@@ -4,10 +4,10 @@ on:
   workflow_call:
   push:
     branches:
-      - feat/lyrics-manager-dev
+      - dev
   pull_request:
     branches:
-      - feat/lyrics-manager-dev
+      - dev
   workflow_dispatch:
 
 permissions:

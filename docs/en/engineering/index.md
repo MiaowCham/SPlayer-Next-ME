@@ -6,7 +6,7 @@ title: Fork Development
 
 This section is for maintainers and AI collaborators of SPlayer Next ME. It explains how this branch is developed, where durable project memory lives, and how to keep code and documentation in sync.
 
-This branch is based on upstream [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next) and develops on `feat/lyrics-manager-dev`. The player foundation follows upstream; fork changes focus on lyric management and rendering, the full-screen player and AM-style backgrounds, settings and playback controls, and release channels.
+This branch is based on upstream [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next) and develops on `dev`. The player foundation follows upstream; fork changes focus on lyric management and rendering, the full-screen player and AM-style backgrounds, settings and playback controls, and release channels.
 
 ## Documentation map
 
@@ -24,7 +24,7 @@ The technical notes linked from this section are currently maintained in Chinese
 
 ## How root documents appear on the site
 
-The repository-root files are the single source of truth. The site mirrors them automatically through [rootDocs.ts](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/docs/.vitepress/plugins/rootDocs.ts):
+The repository-root files are the single source of truth. The site mirrors them automatically through [rootDocs.ts](https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/docs/.vitepress/plugins/rootDocs.ts):
 
 - When the VitePress config loads, `AGENTS.md`, `ARCHITECTURE.md`, `DECISIONS.md` and `THIRD_PARTY_NOTICES.md` are synced to `docs/engineering/` as `agents.md`, `architecture.md`, `decisions.md` and `third-party-notices.md`.
 - While `pnpm docs:dev` is running, the plugin watches those four root files, resyncs them after edits and refreshes the page. `pnpm docs:build` reads the latest root content.

@@ -6,7 +6,7 @@ title: 分支开发
 
 本分类面向 SPlayer Next ME 的维护者与协作 AI，说明本分支的开发方式、项目记忆的位置，以及让代码与文档一起演进的操作建议。
 
-本分支基于上游 [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next) 二次开发，默认开发分支为 `feat/lyrics-manager-dev`。播放器底座沿用上游，分支改动集中在歌词全流程、双歌词引擎、全屏播放页与背景、设置与播控、分通道发布等方面。
+本分支基于上游 [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next) 二次开发，默认开发分支为 `dev`。播放器底座沿用上游，分支改动集中在歌词全流程、双歌词引擎、全屏播放页与背景、设置与播控、分通道发布等方面。
 
 ## 文档地图
 
@@ -30,7 +30,7 @@ title: 分支开发
 
 ## 根目录文档如何显示在站点中
 
-根目录文档是唯一事实来源，站点中的对应页面由 [rootDocs.ts](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/docs/.vitepress/plugins/rootDocs.ts) 自动同步，不需要手动复制：
+根目录文档是唯一事实来源，站点中的对应页面由 [rootDocs.ts](https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/docs/.vitepress/plugins/rootDocs.ts) 自动同步，不需要手动复制：
 
 - 读取站点配置时会先同步 `AGENTS.md`、`ARCHITECTURE.md`、`DECISIONS.md`、`THIRD_PARTY_NOTICES.md` 到 `docs/engineering/` 下的镜像页面（分别是 `agents.md`、`architecture.md`、`decisions.md`、`third-party-notices.md`）。
 - `pnpm docs:dev` 运行时插件会监听这四个根文件，修改后自动重新同步并刷新页面；`pnpm docs:build` 每次读取最新的根文件内容。

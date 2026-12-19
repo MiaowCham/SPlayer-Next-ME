@@ -27,7 +27,7 @@ pnpm dev -- [参数]...
 
 只做界面开发、想跳过 Rust 编译时，可设置 `SKIP_NATIVE_BUILD=true`。
 
-本分支默认分支为 `feat/lyrics-manager-dev`，上游仓库为 [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next)。同步上游时请注意保留本分支的歌词、播放页与发布相关改动，相关约束见根目录的 `AGENTS.md`。
+本分支默认分支为 `dev`，上游仓库为 [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next)。同步上游时请注意保留本分支的歌词、播放页与发布相关改动，相关约束见根目录的 `AGENTS.md`。
 
 ## 构建
 
@@ -79,9 +79,9 @@ docs/engineering/   歌词、背景等专题技术文档
 
 更多项目记忆与文档位置：
 
-- [README.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/README.md) / [README.en-US.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/README.en-US.md)：项目介绍与功能特色
-- [AGENTS.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/AGENTS.md)：长期开发规范、技术约束、项目结构与文档地图
-- [ARCHITECTURE.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/ARCHITECTURE.md) / [DECISIONS.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/DECISIONS.md)：架构设计与关键取舍
+- [README.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/README.md) / [README.en-US.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/README.en-US.md)：项目介绍与功能特色
+- [AGENTS.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/AGENTS.md)：长期开发规范、技术约束、项目结构与文档地图
+- [ARCHITECTURE.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/ARCHITECTURE.md) / [DECISIONS.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/DECISIONS.md)：架构设计与关键取舍
 - `plans/`：仅本地保留的进度与待办（已被忽略，禁止提交）
 
 ## 代码约定
@@ -124,8 +124,8 @@ docs/engineering/   歌词、背景等专题技术文档
 
 ## 提交 Pull Request
 
-1. 从 `feat/lyrics-manager-dev` 分支切出特性分支进行开发；
+1. 从 `dev` 分支切出特性分支进行开发；
 2. 确保 `pnpm typecheck`、`pnpm lint` 与相关测试通过，并已运行 Prettier；
-3. 向 `feat/lyrics-manager-dev` 分支提交 PR，清晰描述改动动机与内容。
+3. 向 `dev` 分支提交 PR，清晰描述改动动机与内容。
 
 感谢你的贡献 💖

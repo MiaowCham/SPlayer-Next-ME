@@ -11,7 +11,7 @@ interface RootDocSpec {
   route: string;
 }
 
-const BRANCH_REF = "feat/lyrics-manager-dev";
+const BRANCH_REF = "dev";
 const REPO_URL = `https://github.com/MiaowCham/SPlayer-Next-ME/blob/${BRANCH_REF}`;
 
 /** 仓库根目录需要同步到文档站的项目文档 */

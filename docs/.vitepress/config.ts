@@ -150,8 +150,7 @@ const zhTheme: DefaultTheme.Config = {
     copyright: "Copyright © 2025-present imsyy",
   },
   editLink: {
-    pattern:
-      "https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/docs/:path?plain=1",
+    pattern: "https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/docs/:path?plain=1",
     text: "查看或编辑此页",
   },
   lastUpdated: {
@@ -292,8 +291,7 @@ const enTheme: DefaultTheme.Config = {
     copyright: "Copyright © 2025-present imsyy",
   },
   editLink: {
-    pattern:
-      "https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/docs/:path?plain=1",
+    pattern: "https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/docs/:path?plain=1",
     text: "View or edit this page",
   },
   lastUpdated: {

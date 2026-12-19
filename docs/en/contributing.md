@@ -22,7 +22,7 @@ pnpm dev -- [arguments]...
 
 Set `SKIP_NATIVE_BUILD=true` to skip Rust compilation during renderer-only development.
 
-The default branch of this fork is `feat/lyrics-manager-dev`; the upstream repository is [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next). When syncing from upstream, preserve this fork's lyric, player and release changes. See `AGENTS.md` in the repository root for the constraints.
+The default branch of this fork is `dev`; the upstream repository is [SPlayer-Dev/SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next). When syncing from upstream, preserve this fork's lyric, player and release changes. See `AGENTS.md` in the repository root for the constraints.
 
 ## Building
 
@@ -70,9 +70,9 @@ docs/engineering/   Detailed lyric and background engineering notes
 
 Project memory and further documentation:
 
-- [README.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/README.md) / [README.en-US.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/README.en-US.md): project introduction and branch highlights
-- [AGENTS.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/AGENTS.md): long-term conventions, technical constraints, project structure and documentation map
-- [ARCHITECTURE.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/ARCHITECTURE.md) / [DECISIONS.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/feat/lyrics-manager-dev/DECISIONS.md): architecture and settled design decisions
+- [README.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/README.md) / [README.en-US.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/README.en-US.md): project introduction and branch highlights
+- [AGENTS.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/AGENTS.md): long-term conventions, technical constraints, project structure and documentation map
+- [ARCHITECTURE.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/ARCHITECTURE.md) / [DECISIONS.md](https://github.com/MiaowCham/SPlayer-Next-ME/blob/dev/DECISIONS.md): architecture and settled design decisions
 - `plans/`: local-only progress and TODOs (gitignored; never commit)
 
 ## Conventions
@@ -108,6 +108,6 @@ $PROJECT_DIR$/src/i18n/locales/{locale}.json
 
 ## Pull requests
 
-1. Create a feature branch from `feat/lyrics-manager-dev`.
+1. Create a feature branch from `dev`.
 2. Run formatting, type checking, linting and relevant tests.
-3. Open the PR against `feat/lyrics-manager-dev` and clearly describe the motivation and changes.
+3. Open the PR against `dev` and clearly describe the motivation and changes.

@@ -2,7 +2,7 @@ name: Build and deploy documentation
 
 on:
   push:
-    branches: [feat/lyrics-manager-dev]
+    branches: [dev]
     paths:
       - "docs/**"
       - "AGENTS.md"
