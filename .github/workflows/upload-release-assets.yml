@@ -1,0 +1,69 @@
+# 手动将指定 workflow run 的产物扁平上传至已有 Release
+name: Upload Release Assets
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 目标 Release Tag，如 v1.2.1.0
+        required: true
+        type: string
+      run_ids:
+        description: 逗号分隔的 workflow run ID 列表
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check target release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
+
+      - name: Download workflow artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_IDS: ${{ inputs.run_ids }}
+        run: |
+          mkdir -p downloads packages
+          IFS=',' read -ra ids <<< "$RUN_IDS"
+          for raw in "${ids[@]}"; do
+            id="$(echo "$raw" | xargs)"
+            if [[ -z "$id" ]]; then
+              continue
+            fi
+            echo "Downloading artifacts from run $id"
+            gh run download "$id" --repo "$GITHUB_REPOSITORY" --dir "downloads/$id"
+          done
+
+      - name: Collect flat release assets
+        run: |
+          find downloads -type f \( \
+            -name '*.exe' -o \
+            -name '*.dmg' -o \
+            -name '*.zip' -o \
+            -name '*.AppImage' -o \
+            -name '*.deb' -o \
+            -name '*.rpm' -o \
+            -name '*.tar.gz' -o \
+            -name '*.pacman' -o \
+            -name '*.blockmap' -o \
+            -name '*.yml' \
+          \) -exec cp -f {} packages/ \;
+          if [[ -z "$(ls -A packages)" ]]; then
+            echo "::error::未找到可上传的构建产物"
+            exit 1
+          fi
+          ls -lh packages/
+
+      - name: Upload assets to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" packages/* --repo "$GITHUB_REPOSITORY" --clobber
