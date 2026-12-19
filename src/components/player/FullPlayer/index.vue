@@ -25,16 +25,20 @@ const status = useStatusStore();
 const settings = useSettingsStore();
 /**
  * 等比例调节加法混合的三个通道，保留控件各自的透明度
- * @param boost - AMLL 额外补偿的百分点
+ * @param compensateAmll - 是否应用 AMLL 亮度补偿
  */
-const blendForeground = (boost = 0) => {
+const blendForeground = (compensateAmll = false) => {
   if (settings.lyric?.lyricBlendMode !== "plus-lighter") return undefined;
-  const strength = Math.min(100, (settings.lyric.plusLighterStrength ?? 70) + boost);
+  const base = Math.min(100, settings.lyric.plusLighterStrength ?? 70);
+  // 80% 后用平滑阶跃衰减补偿，避免滑块提前触顶
+  const t = Math.max(0, (base - 80) / 20);
+  const boost = compensateAmll ? 10 * (1 - t * t * (3 - 2 * t)) : 0;
+  const strength = base + boost;
   const level = Math.round((strength * 255) / 100);
   return `${level} ${level} ${level}`;
 };
 const amllForeground = computed(() => {
-  const channels = blendForeground(5);
+  const channels = blendForeground(true);
   return channels && `rgb(${channels})`;
 });
 const { isPlaying, isPlayerExpanded } = storeToRefs(status);
@@ -102,7 +106,20 @@ const preparePlayerContent = (): void => {
 };
 
 let slide: Animation | undefined;
+let slidePanel: HTMLElement | undefined;
 let restoreCover: (() => void) | undefined;
+
+type CoverMeasurement = {
+  bar: HTMLElement;
+  full: HTMLElement;
+  from: DOMRect;
+  to: DOMRect;
+  top: number;
+  src: string;
+  barRadius: string;
+  borderRadius: string;
+  boxShadow: string;
+};
 
 /** 快速反向操作时取消动画，接收 finished 的取消通知 */
 const cancelEffect = (effect: Animation): void => {
@@ -114,8 +131,39 @@ const cancelEffect = (effect: Animation): void => {
 const clearCover = (): void => {
   if (slide) cancelEffect(slide);
   slide = undefined;
+  if (slidePanel) slidePanel.style.willChange = "";
+  slidePanel = undefined;
   restoreCover?.();
   restoreCover = undefined;
+};
+
+/** 在启动任何动画写入前集中完成布局测量，避免帧 0 强制同步重排 */
+const measureCover = (panel: Element): CoverMeasurement | null => {
+  if (!settings.appearance?.seamlessTransition || settings.reducedMotion) return null;
+  const bar = document.querySelector<HTMLElement>('[data-player-cover="bar"]');
+  const image = bar?.querySelector<HTMLImageElement>("img[data-cover-image]");
+  const full = panel.querySelector<HTMLElement>('[data-player-cover="full"]');
+  if (!bar || !image?.naturalWidth || !full || !full.animate) return null;
+  const from = bar.getBoundingClientRect();
+  const to = full.getBoundingClientRect();
+  if (!from.width || !from.height || !to.width || !to.height) return null;
+  const panelRect = panel.getBoundingClientRect();
+  const barStyle = getComputedStyle(bar);
+  const fullStyle = getComputedStyle(full);
+  const artwork = full.querySelector<HTMLImageElement>(
+    "[data-player-cover-current] img[data-cover-image]",
+  );
+  return {
+    bar,
+    full,
+    from,
+    to,
+    top: to.top - panelRect.top,
+    src: artwork?.naturalWidth ? artwork.currentSrc : image.currentSrc || image.src,
+    barRadius: barStyle.borderRadius,
+    borderRadius: fullStyle.borderRadius,
+    boxShadow: fullStyle.boxShadow,
+  };
 };
 
 /** 面板和封面在同一帧启动，收起时反向播放相同的关键帧 */
@@ -125,15 +173,21 @@ const movePanel = (panel: Element, done: () => void, opening: boolean): void => 
     nextTick(done);
     return;
   }
+  const cover = measureCover(panel);
   const timing: KeyframeAnimationOptions = {
     duration: 500,
     easing: "cubic-bezier(0.45,0,0.55,1)",
     direction: opening ? "normal" : "reverse",
     fill: "both",
   };
-  slide = panel.animate([{ transform: "translateY(100%)" }, { transform: "none" }], timing);
+  slidePanel = panel as HTMLElement;
+  slidePanel.style.willChange = "transform";
+  slide = panel.animate(
+    [{ transform: "translate3d(0,100%,0)" }, { transform: "translate3d(0,0,0)" }],
+    timing,
+  );
   slide.onfinish = () => done();
-  animateCover(panel, timing);
+  if (cover) animateCover(cover, timing);
 };
 
 /** 从底栏展开播放页 */
@@ -142,22 +196,12 @@ const enterPanel = (panel: Element, done: () => void) => movePanel(panel, done, 
 /** 将播放页收回底栏 */
 const leavePanel = (panel: Element, done: () => void) => movePanel(panel, done, false);
 
-/** 底栏独立于主界面缩放层，按实际尺寸插值以保持圆角的像素半径 */
-const animateCover = (panel: Element, timing: KeyframeAnimationOptions): void => {
-  if (!settings.appearance?.seamlessTransition || settings.reducedMotion) return;
-  const bar = document.querySelector<HTMLElement>('[data-player-cover="bar"]');
-  const image = bar?.querySelector<HTMLImageElement>("img[data-cover-image]");
-  const full = panel.querySelector<HTMLElement>('[data-player-cover="full"]');
-  if (!bar || !image?.naturalWidth || !full || !full.animate) return;
-  const from = bar.getBoundingClientRect();
-  const to = full.getBoundingClientRect();
-  if (!from.width || !from.height || !to.width || !to.height) return;
-  const top = to.top - panel.getBoundingClientRect().top;
+/** 仅动画 transform 与 clipPath 合成属性，兼顾流畅度与准确的圆角像素半径 */
+const animateCover = (cover: CoverMeasurement, timing: KeyframeAnimationOptions): void => {
+  const { bar, full, from, to, top, src, barRadius, borderRadius, boxShadow } = cover;
   const overlay = new Image();
-  const artwork = full.querySelector<HTMLImageElement>(
-    "[data-player-cover-current] img[data-cover-image]",
-  );
-  overlay.src = artwork?.naturalWidth ? artwork.currentSrc : image.currentSrc || image.src;
+  overlay.decoding = "async";
+  overlay.src = src;
   overlay.alt = "";
   Object.assign(overlay.style, {
     position: "fixed",
@@ -170,24 +214,25 @@ const animateCover = (panel: Element, timing: KeyframeAnimationOptions): void =>
     height: to.height + "px",
     maxWidth: "none",
     maxHeight: "none",
-    borderRadius: getComputedStyle(full).borderRadius,
+    transformOrigin: "top left",
+    willChange: "transform, clip-path",
+    boxShadow,
   });
   document.body.append(overlay);
+  const scaleX = from.width / to.width;
+  const scaleY = from.height / to.height;
+  const barPx = Number.parseFloat(barRadius) || 0;
+  const fromRx = barPx / scaleX;
+  const fromRy = barPx / scaleY;
   const animation = overlay.animate(
     [
       {
-        transform: `translate(${from.left - to.left}px,${from.top - top}px)`,
-        width: from.width + "px",
-        height: from.height + "px",
-        boxShadow: "none",
-        borderRadius: getComputedStyle(bar).borderRadius,
+        transform: `translate3d(${from.left - to.left}px,${from.top - top}px,0) scale(${scaleX},${scaleY})`,
+        clipPath: `inset(0 round ${fromRx}px / ${fromRy}px)`,
       },
       {
-        transform: "none",
-        width: to.width + "px",
-        height: to.height + "px",
-        boxShadow: getComputedStyle(full).boxShadow,
-        borderRadius: getComputedStyle(full).borderRadius,
+        transform: "translate3d(0,0,0) scale(1,1)",
+        clipPath: `inset(0 round ${borderRadius})`,
       },
     ],
     timing,
@@ -202,16 +247,16 @@ const animateCover = (panel: Element, timing: KeyframeAnimationOptions): void =>
   };
 };
 
-/** 滑入前显示播放页容器 */
+/** 滑入时并行准备歌词 */
 const onBeforeEnter = (): void => {
   playerVisible.value = true;
-  contentPrepared.value = false;
+  preparePlayerContent();
 };
 
-/** 滑入完成后挂载歌词 */
+/** 滑入结束后恢复封面 */
 const onAfterEnter = (): void => {
   clearCover();
-  if (isPlayerExpanded.value) preparePlayerContent();
+  if (isPlayerExpanded.value && lyricReady.value) scheduleVisualizers();
 };
 
 /** 收起前取消可视化初始化，歌词随 contentActive 冻结 */
@@ -225,6 +270,7 @@ const onBeforeLeave = (): void => {
 const onAfterLeave = (): void => {
   clearCover();
   playerVisible.value = false;
+  contentPrepared.value = false;
   lyricMounted.value = false;
   lyricReady.value = false;
   visualizerMounted.value = false;

@@ -7,7 +7,9 @@ import { resolveMotionCover } from "@main/services/motionCover";
 import type { MotionCoverSource, Track } from "@shared/types/player";
 
 export const registerMotionCoverIpc = (): void => {
-  ipcMain.handle("motionCover:resolve", (_evt, track: Track, source: MotionCoverSource) =>
-    resolveMotionCover(track, source),
+  ipcMain.handle(
+    "motionCover:resolve",
+    (_evt, track: Track, source: MotionCoverSource, preview?: boolean) =>
+      resolveMotionCover(track, source, preview),
   );
 };

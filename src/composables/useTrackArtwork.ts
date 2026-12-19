@@ -1,7 +1,9 @@
 import { useStorage } from "@vueuse/core";
-import type { Track } from "@shared/types/player";
+import type { Track, MotionCoverSource } from "@shared/types/player";
 
+export type MotionProvider = Exclude<MotionCoverSource, "off" | "amFirst">;
 interface TrackArtwork {
+  motionSource?: MotionProvider;
   cover?: string;
   coverOriginal?: string;
   label?: string;

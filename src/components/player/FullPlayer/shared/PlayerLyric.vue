@@ -41,9 +41,9 @@ const initialLyricTimeMs = ref(0);
 const displayTrack = computed(() => media.track ?? status.currentTrack);
 const trackKey = computed(() => (media.track ? `${media.track.source}:${media.track.id}` : ""));
 // 加载占位不挂载引擎，避免将旧曲的滚动位置和缓冲行带入新曲
-const renderable = computed(
-  () => !status.trackLoading && !media.lyricLoading && media.parsedLyric.length > 0,
-);
+const linesReady = computed(() => !media.lyricLoading && media.parsedLyric.length > 0);
+// 新曲歌词先按零时刻布局，等音频时钟就绪再定位
+const renderable = computed(() => !status.trackLoading && linesReady.value);
 const hasLyric = computed(() => media.parsedLyric.length > 0 || media.lyricLoading);
 const copyLyricOpen = ref(false);
 const contextLyricLineText = ref("");
@@ -63,52 +63,37 @@ const lyricTimeMs = (): number =>
       );
 
 const pendingTrackLocate = ref(false);
-const trackLocateTimers: ReturnType<typeof setTimeout>[] = [];
+const engineReady = ref(false);
+watch(
+  lyricRef,
+  () => {
+    engineReady.value = false;
+  },
+  { flush: "sync" },
+);
 
-/** 切歌或卸载时取消旧曲目的补定位 */
-const clearDelayedTrackLocate = (): void => {
-  for (const timer of trackLocateTimers) clearTimeout(timer);
-  trackLocateTimers.length = 0;
-};
-
-/** 在 AMLL 测量行高期间短间隔纠偏 */
-const scheduleDelayedTrackLocate = (key: string): void => {
-  clearDelayedTrackLocate();
-  if (!key || settings.lyric.engine !== "amll") return;
-  for (const delay of [80, 160, 250])
-    trackLocateTimers.push(
-      setTimeout(() => {
-        if (
-          trackKey.value !== key ||
-          status.trackLoading ||
-          media.lyricLoading ||
-          settings.lyric.engine !== "amll" ||
-          !media.parsedLyric.length ||
-          !contentActive.value ||
-          !props.visible
-        )
-          return;
-        lyricRef.value?.scrollToTime(lyricTimeMs());
-      }, delay),
-    );
-};
-
-/** 等新曲时钟、歌词数据与可见视图都就绪后再消耗定位请求 */
-const locatePendingTrack = (): void => {
-  if (
-    !contentActive.value ||
-    !props.visible ||
-    status.trackLoading ||
-    media.lyricLoading ||
-    !pendingTrackLocate.value ||
-    media.parsedLyric.length === 0 ||
-    !lyricRef.value
-  )
-    return;
-  pendingTrackLocate.value = false;
-  lyricRef.value.scrollToTime(lyricTimeMs());
-  scheduleDelayedTrackLocate(trackKey.value);
-};
+/** 首次布局与播放都已就绪时只定位一次，切歌、暂停或隐藏期间取消计时 */
+watch(
+  () =>
+    pendingTrackLocate.value &&
+    status.isPlaying &&
+    renderable.value &&
+    contentActive.value &&
+    props.visible &&
+    lyricRef.value &&
+    engineReady.value
+      ? trackKey.value
+      : "",
+  (key, _, onCleanup) => {
+    if (!key) return;
+    const timer = setTimeout(() => {
+      pendingTrackLocate.value = false;
+      lyricRef.value?.scrollToTime(lyricTimeMs());
+    }, 80);
+    onCleanup(() => clearTimeout(timer));
+  },
+  { flush: "post" },
+);
 
 const locateCurrentLyric = (): void => {
   if (!renderable.value || progressLyricPreviewTime.value !== null) return;
@@ -149,7 +134,6 @@ const syncActivity = (): void => {
     lyricRef.value?.setCurrentTime(lyricTimeMs());
     lyricRef.value?.resume();
     startTick();
-    locatePendingTrack();
   } else {
     stopTick();
     lyricRef.value?.freeze();
@@ -160,6 +144,7 @@ watch([lyricMounted, contentActive, () => props.visible], syncActivity, { flush:
 
 /** 引擎完成首次布局后同步运行状态并通知壳层 */
 const onReady = (): void => {
+  engineReady.value = true;
   syncActivity();
   onLyricReady();
 };
@@ -210,7 +195,7 @@ watch(
 watch(
   trackKey,
   (key) => {
-    clearDelayedTrackLocate();
+    engineReady.value = false;
     setProgressLyricPreviewTime(null);
     lyricSeekTarget = null;
     initialLyricTimeMs.value = 0;
@@ -218,8 +203,6 @@ watch(
   },
   { flush: "sync" },
 );
-
-onBeforeUnmount(clearDelayedTrackLocate);
 
 // 切换歌词引擎时，重新计算初始并推送时间
 watch(
@@ -235,6 +218,7 @@ watch(
  * @param timeMs - 目标播放时间（毫秒）
  */
 const handleLyricSeek = async (timeMs: number): Promise<void> => {
+  pendingTrackLocate.value = false;
   lyricSeekTarget = timeMs;
   await player.seek(timeMs);
   if (!status.isPlaying) await player.play();
@@ -356,12 +340,12 @@ const onLyricContextSelect = (key: string): void => {
         @contextmenu.capture="onLyricContextMenu"
       >
         <Lyrics
-          v-if="lyricMounted && renderable"
+          v-if="lyricMounted && linesReady"
           :key="trackKey"
           ref="lyricRef"
           :lyric-lines="media.parsedLyric"
           :initial-time="initialLyricTimeMs"
-          :playing="status.isPlaying"
+          :playing="renderable && status.isPlaying"
           :minimize-spring-params="minimizeLyricSpring"
           @seek="handleLyricSeek"
           @ready="onReady"

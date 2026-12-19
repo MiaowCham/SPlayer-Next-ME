@@ -34,9 +34,18 @@ useExternalFileHandler();
 const showPlayerBar = computed(() => !!useMediaStore().track);
 const { isPlayerExpanded } = storeToRefs(status);
 
-/** 播放页展开状态同步与懒加载 */
-const FullPlayer = defineAsyncComponent(() => import("@/components/player/FullPlayer/index.vue"));
+/** 播放页展开状态同步、懒加载与空闲预热 */
+const loadFullPlayer = () => import("@/components/player/FullPlayer/index.vue");
+const FullPlayer = defineAsyncComponent(loadFullPlayer);
 const fullPlayerLoaded = ref(isPlayerExpanded.value);
+onMounted(() => {
+  const preload = () => void loadFullPlayer();
+  if (typeof requestIdleCallback === "function") {
+    requestIdleCallback(preload, { timeout: 1500 });
+  } else {
+    setTimeout(preload, 500);
+  }
+});
 watch(
   isPlayerExpanded,
   (expanded) => {
@@ -186,7 +195,7 @@ const playerBarInnerClass = computed(() => {
 <template>
   <!-- 主界面 -->
   <div
-    class="player-shell h-screen flex overflow-hidden bg-app text-on-surface transition-[scale,transform,opacity] duration-500 ease-[cubic-bezier(0.45,0,0.55,1)] origin-center"
+    class="player-shell h-full flex overflow-hidden bg-app text-on-surface transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.45,0,0.55,1)] origin-center"
     :style="playerTransitionActive ? { transition: 'none' } : undefined"
     :class="isPlayerExpanded && fullPlayerReady ? 'scale-95 opacity-0 pointer-events-none' : ''"
   >

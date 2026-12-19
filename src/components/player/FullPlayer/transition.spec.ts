@@ -39,7 +39,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("启用共享过渡仍等滑入后准备歌词，收起取消未执行的初始化", async () => {
+it("共享过渡滑入时立即准备歌词，收起取消未执行的初始化", async () => {
   const idle = vi.fn(() => 12);
   const cancel = vi.fn();
   vi.stubGlobal("requestIdleCallback", idle);
@@ -59,8 +59,7 @@ it("启用共享过渡仍等滑入后准备歌词，收起取消未执行的初�
     await nextTick();
     await nextTick();
     expect(wrapper.text()).toContain("background");
-    expect(wrapper.text()).not.toContain("lyrics");
-    await vi.waitFor(() => expect(wrapper.text()).toContain("lyrics"));
+    expect(wrapper.text()).toContain("lyrics");
     expect(idle).toHaveBeenCalledTimes(1);
     expanded.value = false;
     await nextTick();

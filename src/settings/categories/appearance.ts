@@ -336,15 +336,9 @@ const appearanceCategory: SettingCategory = {
         },
         {
           key: "motionCover",
-          type: "select",
-          binding: { store: "settings", path: "player.motionCoverSource" },
-          options: [
-            { value: "off", labelKey: "settings.motionCover.off" },
-            { value: "ncm", labelKey: "settings.motionCover.ncm" },
-            { value: "am", labelKey: "settings.motionCover.am" },
-            { value: "amFirst", labelKey: "settings.motionCover.amFirst" },
-          ],
-          defaultValue: "off",
+          type: "switch",
+          binding: { store: "settings", path: "player.motionCover" },
+          defaultValue: true,
           tag: { text: "Beta" },
         },
         {

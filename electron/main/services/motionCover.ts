@@ -398,14 +398,21 @@ const resolveNcm = async (track: Track): Promise<string | null> => {
  * 获取曲目的动态封面
  * @param track - 曲目
  * @param source - 来源模式
+ * @param preview - 预览时避免中断播放页的下载
  * @returns 视频地址，无动态封面或失败时为 null
  */
 export const resolveMotionCover = async (
   track: Track,
   source: MotionCoverSource,
+  preview = false,
 ): Promise<string | null> => {
   if (source === "off" || !track.title || track.artists.length === 0) return null;
   const fingerprint = buildFingerprint(track);
+  if (preview && source === "ncm") return resolveNcm(track).catch(logFailure(track));
+  if (preview && active && active.fingerprint !== fingerprint) {
+    await active.task;
+    if (active && active.fingerprint !== fingerprint) return null;
+  }
   // 切歌后旧曲目的匹配与下载不再需要
   if (active && active.fingerprint !== fingerprint) {
     active.controller.abort();

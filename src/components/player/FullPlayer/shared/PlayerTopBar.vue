@@ -2,6 +2,7 @@
 import type { PlayerLayout } from "@/types/settings";
 import { activePopupCount } from "@/composables/useZIndex";
 import { useSettingsStore } from "@/stores/settings";
+import { useStatusStore } from "@/stores/status";
 import { useWindowControls } from "@/composables/useWindowControls";
 import { useFullPlayer } from "../context";
 
@@ -16,6 +17,8 @@ const LAYOUT_OPTIONS: { value: PlayerLayout; labelKey: string }[] = [
 
 const { t } = useI18n();
 const settings = useSettingsStore();
+const status = useStatusStore();
+const liftControls = computed(() => status.isPlayerExpanded && activePopupCount.value > 0);
 const { immersive, onBarEnter, onBarLeave } = useFullPlayer();
 const { isFullscreen, toggleFullscreen } = useWindowControls();
 
@@ -133,7 +136,13 @@ const selectLayout = (layout: PlayerLayout): void => {
           <IconLucideMaximize v-else />
         </template>
       </SButton>
-      <WindowControls cover />
+      <!-- 保留原位置，避免浮层开启时顶栏按钮横移 -->
+      <WindowControls cover :class="{ invisible: liftControls }" />
+      <Teleport v-if="liftControls" to="body">
+        <div class="fixed top-2 right-3 z-[9999] text-cover app-no-drag">
+          <WindowControls cover />
+        </div>
+      </Teleport>
     </div>
   </div>
 </template>

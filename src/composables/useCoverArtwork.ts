@@ -68,7 +68,7 @@ export const useCoverArtwork = (active: Readonly<Ref<boolean>>) => {
   );
 
   const videoKey = computed(() => {
-    const source = settings.player.motionCoverSource;
+    const source = choice.value.motionSource ?? (settings.player.motionCover ? "amFirst" : "off");
     return choice.value.disableMotion || source === "off" || !trackKey.value
       ? ""
       : JSON.stringify([trackKey.value, source]);
@@ -84,7 +84,7 @@ export const useCoverArtwork = (active: Readonly<Ref<boolean>>) => {
   watch(
     [active, videoKey, () => status.trackLoading],
     async ([visible, key, loading]) => {
-      const source = settings.player.motionCoverSource;
+      const source = choice.value.motionSource ?? (settings.player.motionCover ? "amFirst" : "off");
       const current = track.value;
       if (
         !visible ||
